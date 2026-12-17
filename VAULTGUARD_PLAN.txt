@@ -1,0 +1,213 @@
+================================================================================
+VAULTGUARD — DIGITAL HEIST FORENSICS DASHBOARD
+Complete Blueprint & Step-by-Step Implementation Guide
+================================================================================
+
+1. PRODUCT OVERVIEW (2 MODES)
+--------------------------------------------------------------------------------
+VaultGuard ek cyber defense & digital forensics dashboard hai jo 2 modes mein
+kaam karta hai:
+
+  [Mode 1] Upload Log File (NO LOGIN REQUIRED — Browser-Only)
+  - Judges ya users bina account banaye CSV/JSON log upload kar sakte hain
+    ya 1-click "Load 500-Row Sample Log" chala sakte hain.
+  - Poora parsing, detection, timeline, aur scoring user ke browser mein hota
+    hai (zero server load, 100% privacy).
+
+  [Mode 2] Live Log Tracking (ACCOUNT REQUIRED — Backend + Live Alerts)
+  - User account banata hai -> apni API Key generate karta hai -> apne server
+    ya log forwarder ko /ingest endpoint se connect karta hai.
+  - Backend real-time logs receive karke sensitive data mask karta hai, attack
+    detect karta hai, WebSocket se dashboard live update karta hai, aur high
+    threat hone par Email Alert bhejta hai.
+
+
+2. TECH STACK
+--------------------------------------------------------------------------------
+Frontend:
+  - Framework:      React + Vite + TypeScript
+  - Styling:        Tailwind CSS (Theme: #0B0D12 bg, #E8E6E1 text, #E0A93B gold)
+  - Charts:         Recharts (Threat Heat Score gauge, event frequency)
+  - Vault Map:      Plain SVG (interactive rooms: Safe / Suspicious / Compromised)
+  - File Parsing:   PapaParse (CSV) + JSON.parse (JSON)
+  - Animations:     Framer Motion (rooms green -> yellow -> red transitions)
+  - Icons:          Lucide React
+  - Performance:    Web Worker (detection alag thread mein, UI freeze na ho)
+  - PDF Export:     jsPDF ya browser print-to-PDF (@media print)
+
+Backend (Mode 2 + Optional Cloud Save):
+  - Framework:      Python 3.11+ + FastAPI + Uvicorn
+  - Real-time:      FastAPI WebSockets (/ws/live)
+  - Database:       PostgreSQL (SQLAlchemy 2.0 + psycopg, JSONB columns)
+  - Live Cache:     Redis (optional/live mode: 60-sec sliding window + cooldown)
+  - Email Alerts:   Resend API ya SMTP (background task + 5-10 min cooldown)
+  - Hosting:        Cloudflare / Vercel (Frontend), Render / Railway (Backend),
+                    Neon / Supabase (PostgreSQL)
+
+
+3. LOG DATA FORMAT (EXPECTED FIELDS)
+--------------------------------------------------------------------------------
+Har log row (CSV/JSON) mein yeh fields honge:
+  - timestamp   : ISO string ya Unix ms (e.g. "2026-12-17T02:14:03Z")
+  - ip          : Source IP address (e.g. "185.22.10.4")
+  - user        : Username / account (e.g. "admin", "svc_backup")
+  - action      : "login" | "port_scan" | "file_access" | "db_query" | "export"
+  - status      : "success" | "failed"
+  - resource    : "auth_gateway" | "vault_room_1" ... "vault_room_6"
+  - session_id  : Session identifier (e.g. "sess_9812")
+  - bytes_out   : (Optional) Data transferred in KB/MB (exfiltration check ke liye)
+
+
+4. CORE FEATURES (CHALLENGE REQUIREMENTS — ZERO BUGS)
+--------------------------------------------------------------------------------
+A. CSV / JSON Upload + 1-Click 500-Row Sample Log
+   - Drag-and-drop upload box + "Load 500-Row Sample Log" button.
+   - Sample log mein ~460 normal traffic rows aur ~40 hidden attack rows hongi:
+       1. Recon:  Port scan / probing on auth_gateway & vault_room_1
+       2. Breach: 12+ failed logins in < 60s from 185.22.10.4, then 1 success
+       3. Loot:   Unauthorized access to vault_room_3 aur vault_room_5
+
+B. Brute-Force Detector (Sliding Window)
+   - Har IP ke liye last 60 seconds ke "failed" login timestamps track karo.
+   - Agar window mein failed count >= 10 ho aur uske baad "success" aaye:
+     -> Flag IP as INTRUDER + mark event as BREACH.
+
+C. Attack Timeline (recon -> breach -> loot)
+   - Flagged IP / session ke saare events timestamp ke hisaab se sort karo.
+   - Har event ko stage assign karo:
+       - recon  : failed logins, port_scan, probing
+       - breach : brute-force ke baad login success, ya odd-hour privileged login
+       - loot   : breach ke baad sensitive vault rooms (db_query, file_access, export)
+
+D. Threat Heat Score (0 - 100) + Visual Vault Room Map
+   - Score formula (example):
+       +15  : Suspicious failed login burst (5-9 attempts)
+       +35  : Confirmed Brute-Force Breach (10+ fails -> success)
+       +15  : Per compromised vault room (max +30)
+       +10  : Lateral movement detected
+       +10  : Data exfiltration / odd-hour spike
+       (Cap at 100)
+   - Vault Room Map (SVG):
+       - Rooms: Auth Gateway, Vault 1 (Users DB), Vault 2 (Payments),
+         Vault 3 (Core Keys), Vault 4 (Audit Logs), Vault 5 (Backups)
+       - Status colors:
+           * Safe        -> Green / Neutral
+           * Suspicious  -> Amber / Yellow (#E0A93B)
+           * Compromised -> Red (pulsing border)
+
+
+5. WINNING FEATURES (EXTRA EDGE FOR JUDGES)
+--------------------------------------------------------------------------------
+1. Live Attack Replay (Play / Pause / 1x, 2x, 5x Speed)
+   - Sample log ya uploaded log ko ek timeline player ki tarah chalao.
+   - Har 150-300ms mein rows process hon -> Vault Rooms live green -> yellow -> red
+     hote dikhein, Threat Score gauge upar jaye, aur timeline live populate ho.
+
+2. Multiple Attack Patterns (Beyond Brute-Force)
+   - Lateral Movement:
+       Ek hi IP ya session_id agar 3+ alag vault rooms ko 2 minute ke andar
+       touch kare -> flag as Lateral Movement.
+   - Odd-Hour / Spike Anomaly:
+       Raat 12:00 AM - 5:00 AM ke beech sensitive db_query / export ho -> flag.
+   - Data Exfiltration:
+       Kisi session mein bytes_out normal average se 5x zyada ho -> flag as Loot/Exfil.
+
+3. Interactive Attacker Path / Blast Radius
+   - Kisi bhi flagged IP par click karo -> sirf us IP ke sessions, timeline steps,
+     aur usne jo-jo vault rooms touch kiye wo highlight ho jayein.
+   - Kisi bhi Vault Room par click karo -> us room ko access karne wale saare
+     IPs aur logs filter ho kar dikh jayein.
+
+4. 1-Click Forensics Report Export (PDF / JSON)
+   - "Export Report" button:
+       - JSON: Clean structured forensics summary download.
+       - PDF: Print-friendly executive report (Threat Score, Intruder IPs,
+         Compromised Rooms, Step-by-Step Timeline, Recommended Actions).
+
+5. Privacy-First Web Worker
+   - Frontend mein detection logic ko `detector.worker.ts` mein chalao taaki
+     badi log files (10,000+ rows) par bhi UI smooth rahe.
+
+
+6. BACKEND & LIVE LOG TRACKING (MODE 2)
+--------------------------------------------------------------------------------
+Folder Structure:
+  backend/
+    main.py                 # FastAPI app, CORS, startup DB init
+    routers/
+      auth.py               # POST /auth/signup, POST /auth/login (JWT)
+      api_keys.py           # POST /api-keys, GET /api-keys, DELETE /api-keys/{id}
+      investigations.py     # POST /investigations, GET /investigations, /{id}
+      ingest.py             # POST /ingest (X-API-Key protected)
+      live.py               # WS /ws/live (real-time dashboard stream)
+    core/
+      security.py           # Password hashing (bcrypt), JWT, API key hashing (SHA-256)
+      masking.py            # Email, username, account no. masking before store/push
+      mailer.py             # Email alert sender + cooldown check
+    detection/
+      live_detector.py      # Sliding window detector for live /ingest events
+    db/
+      models.py             # SQLAlchemy models: User, ApiKey, Investigation
+      session.py            # PostgreSQL connection (DATABASE_URL)
+    requirements.txt
+    .env.example
+
+Database Tables (PostgreSQL):
+  1. users          (id, email, password_hash, created_at)
+  2. api_keys       (id, user_id, key_hash, label, created_at)
+  3. investigations (id, user_id, title, threat_score, intruders JSONB,
+                     timeline JSONB, rooms JSONB, created_at)
+
+Live Ingest + Email Alert Flow:
+  Server/Agent -> POST /ingest (Header: X-API-Key)
+       -> Verify key_hash in PostgreSQL
+       -> Mask sensitive fields (e.g. "rahul@bank.in" -> "r***@bank.in")
+       -> Run live_detector.py (60s sliding window)
+       -> Push event + alert to user's WebSocket (/ws/live)
+       -> If alert == "BREACH" or "COMPROMISED" and cooldown expired (5 min):
+            Send Email Alert to user's registered email in background task!
+
+Judge Demo Helper (Important):
+  Live Tracking tab mein ek "Send Test Live Attack (Simulate Agent)" button
+  zaroor rakho, jo frontend se seedha user ki API key ke saath /ingest ko 15
+  events bheje -> judges apni aankhon ke saamne live WebSocket update aur
+  email alert dekh sakenge bina terminal khole!
+
+
+7. STEP-BY-STEP BUILD ORDER (RECOMMENDED)
+--------------------------------------------------------------------------------
+Phase 1: Frontend Core (Mode 1 — Browser-Only)
+  [ ] 1. Sample 500-row log generator (`sampleLog.ts`)
+  [ ] 2. Detection engine (`detector.ts` + Web Worker):
+         - Brute-force (10+ fails in 60s -> success)
+         - Lateral movement, odd-hour, exfiltration
+         - Timeline builder (recon -> breach -> loot)
+         - Threat Heat Score + Room status mapper
+  [ ] 3. CSV (PapaParse) & JSON file uploader
+  [ ] 4. Dashboard UI:
+         - Threat Heat Score card + Recharts breakdown
+         - Interactive SVG Vault Room Map
+         - Attack Timeline + IP/Room click filtering
+         - Live Attack Replay (Play / Pause / 1x-5x)
+         - 1-Click Report Export (JSON + PDF)
+
+Phase 2: Backend & Live Tracking (Mode 2)
+  [ ] 5. PostgreSQL setup (Neon/Supabase) + SQLAlchemy models
+  [ ] 6. Auth (Signup/Login) + API Key generation
+  [ ] 7. Save/Load Investigations endpoints
+  [ ] 8. POST /ingest + data masking + live_detector + WS /ws/live
+  [ ] 9. Email alerts with cooldown + "Simulate Live Attack" button in UI
+
+Phase 3: Polish & Pitch
+  [ ] 10. Test edge cases (empty file, invalid CSV, huge file, disconnect/reconnect)
+  [ ] 11. Deploy Frontend (Cloudflare/Vercel) & Backend (Render/Railway)
+
+
+8. WINNING PITCH LINE FOR JUDGES
+--------------------------------------------------------------------------------
+"VaultGuard runs forensic analysis directly in the browser via Web Workers so
+sensitive server logs never leave the investigator's machine. For enterprise
+monitoring, teams can optionally create an account, connect authenticated log
+forwarders to our /ingest API with automatic PII masking, and receive instant
+WebSocket dashboard updates and email breach alerts."
+================================================================================
