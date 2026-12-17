@@ -1,7 +1,13 @@
+<<<<<<< HEAD
 import { useRef, useState } from 'react';
 import { Eye, EyeOff, Mail, AlertCircle, Loader2 } from 'lucide-react';
 import { login, signup } from '../utils/apiClient';
 import { LegalModal } from './LegalPages';
+=======
+import { useState } from 'react';
+import { Eye, EyeOff, ArrowLeft, Shield, Mail, AlertCircle } from 'lucide-react';
+import BrandLogo from './BrandLogo';
+>>>>>>> d2f1da9b831cb16763db6f9debf113a8df7f62a4
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -180,6 +186,7 @@ export default function LiveStreamAuth({ fileName, onAuthenticated, onNavigate }
   };
 
   return (
+<<<<<<< HEAD
     <main className="min-h-screen bg-canvas flex items-center justify-center px-4 py-8 sm:px-6">
       <div className="w-full max-w-[420px] bg-white rounded-[12px] border border-warmborder shadow-card p-6 sm:p-7">
         <div className="mb-6">
@@ -191,6 +198,59 @@ export default function LiveStreamAuth({ fileName, onAuthenticated, onNavigate }
               ? `Authenticate with Gmail to stream ${fileName}.`
               : 'Authenticate with Gmail to access live log streaming.'}
           </p>
+=======
+    <div className="min-h-screen bg-canvas flex flex-col md:flex-row">
+      {/* Left dark sidebar-style branding panel */}
+      <aside className="bg-sidebar text-white md:w-72 lg:w-80 shrink-0 px-6 py-6 md:py-10 flex flex-col justify-between">
+        <div>
+          <div className="flex items-center justify-between md:block">
+            <div>
+              <span className="font-brand text-2xl sm:text-3xl tracking-tight text-white inline-flex items-center gap-2.5">
+                <BrandLogo className="w-8 h-8" />
+                <span>VaultGuard</span>
+              </span>
+              <p className="mt-1.5 text-xs uppercase tracking-[0.14em] text-stone/80">
+                Live Stream Gateway
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onBackToDashboard}
+              className="md:hidden inline-flex items-center gap-1.5 text-xs text-stone hover:text-white px-3 py-1.5 rounded-md border border-white/15"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Dashboard</span>
+            </button>
+          </div>
+
+          <div className="hidden md:block mt-10 space-y-5 text-sm text-stone/90">
+            <div className="p-4 rounded-lg bg-white/5 border border-white/10">
+              <div className="flex items-center gap-2 text-white font-medium">
+                <Shield className="w-4 h-4 text-sienna" aria-hidden="true" />
+                <span>Authenticated Ingestion</span>
+              </div>
+              <p className="mt-2 text-xs text-stone/80 leading-relaxed">
+                Sign in with your Gmail account to start real-time log streaming and continuous threat scoring
+                {fileName ? ` for ${fileName}` : ''}.
+              </p>
+            </div>
+
+            <ul className="space-y-2.5 text-xs text-stone/80">
+              <li className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-sienna" aria-hidden="true" />
+                Real-time anomaly & brute-force scoring
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-sienna" aria-hidden="true" />
+                Live Vault map state transitions
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-sienna" aria-hidden="true" />
+                Instant suspicious IP block list actions
+              </li>
+            </ul>
+          </div>
+>>>>>>> d2f1da9b831cb16763db6f9debf113a8df7f62a4
         </div>
 
         {/* Login / Sign up toggle */}

@@ -17,6 +17,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import ThreatScoreCard from './ThreatScoreCard';
+import BrandLogo from './BrandLogo';
 import VaultMapCard from './VaultMapCard';
 import AttackTimeline from './AttackTimeline';
 import SuspiciousIPCard from './SuspiciousIPCard';
@@ -488,9 +489,18 @@ requests.post(
       {/* Dark sidebar-style navigation & live controls */}
       <aside className="bg-sidebar text-white lg:w-[240px] shrink-0 px-5 py-5 lg:py-6 flex flex-col justify-between">
         <div>
+<<<<<<< HEAD
           <div className="flex items-center justify-between lg:block">
             <span className="font-brand text-2xl tracking-tight text-white">VaultGuard</span>
             <div className="lg:mt-3 inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/10 text-xs font-medium">
+=======
+          <div className="flex items-center justify-between md:block">
+            <span className="font-brand text-2xl tracking-tight text-white inline-flex items-center gap-2.5">
+              <BrandLogo className="w-7 h-7" />
+              <span>VaultGuard</span>
+            </span>
+            <div className="md:mt-3 inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/10 text-xs font-medium">
+>>>>>>> d2f1da9b831cb16763db6f9debf113a8df7f62a4
               <span
                 className={`w-2 h-2 rounded-full ${
                   wsState === 'open'
@@ -596,8 +606,14 @@ requests.post(
         <header className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-3">
+<<<<<<< HEAD
               <h1 className="font-brand text-[32px] sm:text-[38px] font-normal text-ink tracking-tight leading-none">
                 VaultGuard
+=======
+              <h1 className="font-brand text-[32px] sm:text-[36px] font-normal text-ink tracking-tight leading-none inline-flex items-center gap-3">
+                <BrandLogo className="w-9 h-9" />
+                <span>VaultGuard</span>
+>>>>>>> d2f1da9b831cb16763db6f9debf113a8df7f62a4
               </h1>
               <span
                 role="status"
