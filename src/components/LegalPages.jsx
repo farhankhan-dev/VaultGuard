@@ -107,9 +107,8 @@ export const LEGAL_DOCUMENTS = {
 export function LegalDisclaimerBanner() {
   return (
     <p className="text-xs text-neutral-500 border-l-2 border-neutral-300 pl-3 py-0.5 leading-relaxed">
-      Legal Template Notice: These documents are product-aligned legal templates for VaultGuard (aligned with
-      the DPDP Act 2023, India IT Act principles, and GDPR best practices) and should be reviewed by
-      qualified legal counsel before commercial launch.
+      Data Protection Notice: VaultGuard follows the principles and data-principal safeguards of
+      India&apos;s Digital Personal Data Protection (DPDP) Act, 2023.
     </p>
   );
 }
