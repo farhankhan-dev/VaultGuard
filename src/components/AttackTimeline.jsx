@@ -10,10 +10,17 @@ export default function AttackTimeline({ events = [], filterLabel }) {
       aria-labelledby="attack-timeline-heading"
       className="vg-card flex-1"
     >
-      <div className="flex items-center justify-between gap-2 mb-3">
-        <h2 id="attack-timeline-heading" className="text-[15px] font-semibold text-ink">
-          Attack timeline
-        </h2>
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div className="flex items-center gap-2">
+          <h2 id="attack-timeline-heading" className="text-[15px] font-semibold text-ink">
+            Attack timeline
+          </h2>
+          {events.length > 0 && (
+            <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-canvas border border-warmborder text-muted tabular-nums">
+              {events.length} {events.length === 1 ? 'event' : 'events'}
+            </span>
+          )}
+        </div>
         {filterLabel && (
           <span className="text-xs text-muted">Filtered by {filterLabel}</span>
         )}
@@ -24,9 +31,9 @@ export default function AttackTimeline({ events = [], filterLabel }) {
           No attack timeline events detected for the current view.
         </p>
       ) : (
-        <ul className="divide-y divide-warmborder">
+        <ul className="divide-y divide-warmborder max-h-[380px] overflow-y-auto pr-1">
           {events.map((event) => (
-            <li key={event.id} className="py-3.5 first:pt-1.5 last:pb-1 text-sm">
+            <li key={event.id} className="vg-animate-row py-3.5 first:pt-1.5 last:pb-1 text-sm">
               {/* Mobile (<640px): 2-line layout (time + status top; event text bottom) */}
               <div className="flex sm:hidden flex-col gap-1.5">
                 <div className="flex items-center justify-between gap-3">

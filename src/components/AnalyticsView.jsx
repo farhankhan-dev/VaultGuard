@@ -104,7 +104,7 @@ export default function AnalyticsView({ analysis, blockedIPs = [], onToggleBlock
             })}
           </div>
 
-          <div className="mt-6 pt-4 border-t border-warmborder grid grid-cols-4 gap-2 text-center">
+          <div className="mt-6 pt-4 border-t border-warmborder grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-2 text-center">
             <div>
               <p className="text-xs text-muted">Normal</p>
               <p className="text-lg font-semibold text-ink tabular-nums">{stageCounts.normal}</p>

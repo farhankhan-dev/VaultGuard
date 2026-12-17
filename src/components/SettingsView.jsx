@@ -80,12 +80,12 @@ export default function SettingsView({
         </div>
       </section>
 
-      {/* Live Stream Gateway shortcut */}
+      {/* Live Log Tracking Gateway shortcut */}
       <section className="bg-white rounded-[12px] border border-warmborder shadow-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-[15px] font-semibold text-ink">Live log streaming portal</h2>
+          <h2 className="text-[15px] font-semibold text-ink">Live log tracking portal</h2>
           <p className="text-sm text-muted mt-1">
-            Open the dedicated live stream authentication and monitoring interface at /live-stream.
+            Open the dedicated live log tracking authentication and monitoring interface.
           </p>
         </div>
         <button
@@ -94,7 +94,7 @@ export default function SettingsView({
           className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-sienna text-sienna hover:bg-sienna/5 text-sm font-medium shrink-0"
         >
           <Radio className="w-4 h-4" aria-hidden="true" />
-          <span>Open Live Stream</span>
+          <span>Open Live Log Tracking</span>
         </button>
       </section>
 
@@ -104,7 +104,7 @@ export default function SettingsView({
           <div className="flex items-start gap-3">
             <ShieldCheck className="w-5 h-5 text-sienna shrink-0 mt-0.5" aria-hidden="true" />
             <div>
-              <h2 className="text-[15px] font-semibold text-ink">Legal & Zero-Trust Documentation</h2>
+              <h2 className="text-[15px] font-semibold text-ink">Legal &amp; Security Documentation</h2>
               <p className="text-sm text-muted mt-1">
                 Review how VaultGuard processes browser uploads, masks PII, and isolates live log streams.
               </p>
@@ -112,27 +112,36 @@ export default function SettingsView({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 text-xs font-medium shrink-0">
-            <button
-              type="button"
-              onClick={() => onNavigate('/legal/privacy')}
+            <a
+              href="/legal/privacy"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/legal/privacy');
+              }}
               className="px-3 py-1.5 rounded-lg border border-stone text-ink hover:bg-canvas"
             >
               Privacy Policy
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('/legal/terms')}
+            </a>
+            <a
+              href="/legal/terms"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/legal/terms');
+              }}
               className="px-3 py-1.5 rounded-lg border border-stone text-ink hover:bg-canvas"
             >
               Terms of Service
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('/legal/data-security')}
+            </a>
+            <a
+              href="/legal/data-security"
+              onClick={(e) => {
+                e.preventDefault();
+                onNavigate('/legal/data-security');
+              }}
               className="px-3 py-1.5 rounded-lg border border-stone text-ink hover:bg-canvas"
             >
-              Security & Trust
-            </button>
+              Security &amp; Trust
+            </a>
           </div>
         </section>
       )}

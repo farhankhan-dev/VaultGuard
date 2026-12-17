@@ -1,10 +1,6 @@
 import { useRef } from 'react';
-<<<<<<< HEAD
 import { AlertCircle, Lock, X } from 'lucide-react';
-=======
-import { AlertCircle, X } from 'lucide-react';
 import BrandLogo from './BrandLogo';
->>>>>>> d2f1da9b831cb16763db6f9debf113a8df7f62a4
 
 export default function Header({
   subtitle,
@@ -31,20 +27,12 @@ export default function Header({
   };
 
   return (
-<<<<<<< HEAD
     <header className="mb-5 sm:mb-6 lg:mb-7">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
         <div className="min-w-0">
-          <h1 className="hidden lg:block font-brand text-[38px] font-normal text-ink tracking-tight leading-none">
-            VaultGuard
-=======
-    <header className="mb-7">
-      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
-        <div>
-          <h1 className="font-brand text-[34px] sm:text-[40px] font-normal text-ink tracking-tight leading-none inline-flex items-center gap-3">
-            <BrandLogo className="w-9 h-9 sm:w-10 sm:h-10" />
+          <h1 className="hidden lg:inline-flex items-center gap-3 font-brand text-[38px] font-normal text-ink tracking-tight leading-none">
+            <BrandLogo className="w-9 h-9" />
             <span>VaultGuard</span>
->>>>>>> d2f1da9b831cb16763db6f9debf113a8df7f62a4
           </h1>
           {subtitle && (
             <p className="lg:mt-2 text-sm text-muted break-words">{subtitle}</p>
@@ -83,15 +71,18 @@ export default function Header({
             <Lock className="w-3 h-3 text-threat-safe shrink-0" aria-hidden="true" />
             <span>
               Processed locally in your browser. Your log file is never uploaded to any server.{' '}
-              {onNavigate && (
-                <button
-                  type="button"
-                  onClick={() => onNavigate('/legal/privacy')}
-                  className="text-sienna font-medium hover:underline"
-                >
-                  Privacy Policy
-                </button>
-              )}
+              <a
+                href="/legal/privacy"
+                onClick={(e) => {
+                  if (onNavigate) {
+                    e.preventDefault();
+                    onNavigate('/legal/privacy');
+                  }
+                }}
+                className="text-sienna font-medium hover:underline"
+              >
+                Privacy Policy
+              </a>
             </span>
           </p>
         </div>

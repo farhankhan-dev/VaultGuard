@@ -199,7 +199,7 @@ export default function LogsView({ rows = [], onLoad500Sample }) {
 
       {/* Log Rows Table (XSS-safe JSX text rendering) */}
       <section className="bg-white rounded-[12px] border border-warmborder shadow-card p-6">
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <h2 className="text-[15px] font-semibold text-ink">Parsed log entries</h2>
           <span className="text-xs text-muted tabular-nums">
             Showing {visibleRows.length} of {rows.length} entries

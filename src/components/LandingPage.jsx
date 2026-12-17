@@ -1,15 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { AlertCircle, ChevronDown, Lock, ShieldCheck, Cpu, X } from 'lucide-react';
+import { ChevronDown, Lock } from 'lucide-react';
 
 export default function LandingPage({
   onLiveStreaming,
-  onFileSelected,
+  onUploadPage,
   onNavigate,
-  uploadError,
-  onDismissError,
-  isParsing,
 }) {
-  const fileInputRef = useRef(null);
   const legalMenuRef = useRef(null);
   const [legalMenuOpen, setLegalMenuOpen] = useState(false);
 
@@ -30,20 +26,6 @@ export default function LandingPage({
     };
   }, []);
 
-  const handleUploadClick = () => {
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-      fileInputRef.current.click();
-    }
-  };
-
-  const handleFileChange = (event) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      onFileSelected(file);
-    }
-  };
-
   const scrollToSection = (id) => {
     const el = document.getElementById(id);
     if (el) {
@@ -54,7 +36,7 @@ export default function LandingPage({
   return (
     <div
       id="top"
-      className="vg-dark-surface min-h-screen w-full bg-[#000000] text-white relative overflow-x-hidden flex flex-col"
+      className="vg-dark-surface min-h-screen w-full bg-[#000000] text-white relative overflow-x-hidden flex flex-col selection:bg-white/25 selection:text-white"
     >
       {/* Above-the-fold Hero Viewport matching reference screenshot structure */}
       <div className="min-h-screen w-full relative flex flex-col justify-between overflow-hidden">
@@ -123,7 +105,7 @@ export default function LandingPage({
         <header className="relative z-40 w-full max-w-[1200px] mx-auto px-4 sm:px-8 pt-5 sm:pt-7 shrink-0">
           <nav
             aria-label="Primary landing navigation"
-            className="w-full rounded-full border border-white/15 bg-[#0A0B0E]/85 backdrop-blur-md px-6 sm:px-9 py-3 grid grid-cols-[auto_1fr_auto] items-center gap-4 sm:gap-6"
+            className="w-full rounded-full border border-white/20 bg-white/[0.06] backdrop-blur-xl backdrop-saturate-150 shadow-[0_8px_32px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.18)] px-4 sm:px-9 py-2.5 sm:py-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-6"
           >
             <button
               type="button"
@@ -139,11 +121,11 @@ export default function LandingPage({
             </button>
 
             {/* Center navigation: Home, About Us, Legal */}
-            <div className="flex items-center justify-center gap-6 sm:gap-10 text-xs sm:text-sm font-normal text-white/80">
+            <div className="flex items-center justify-center gap-3 sm:gap-10 text-[11px] sm:text-sm font-normal text-white/80">
               <button
                 type="button"
                 onClick={() => scrollToSection('top')}
-                className="hover:text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#8CF29E] rounded px-1 py-1"
+                className="hover:text-white transition-colors whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#8CF29E] rounded px-1 py-1"
               >
                 Home
               </button>
@@ -174,41 +156,44 @@ export default function LandingPage({
                 {legalMenuOpen && (
                   <div
                     role="menu"
-                    className="absolute right-0 sm:left-1/2 sm:-translate-x-1/2 mt-3 w-52 rounded-xl border border-white/15 bg-[#0F1117]/95 backdrop-blur-lg shadow-modal py-1.5 z-50"
+                    className="absolute right-0 sm:left-1/2 sm:-translate-x-1/2 mt-3 w-52 rounded-xl border border-white/20 bg-[#0D1017]/80 backdrop-blur-xl backdrop-saturate-150 shadow-[0_12px_40px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.15)] py-1.5 z-50"
                   >
-                    <button
-                      type="button"
+                    <a
+                      href="/legal/privacy"
                       role="menuitem"
-                      onClick={() => {
+                      onClick={(e) => {
+                        e.preventDefault();
                         setLegalMenuOpen(false);
                         onNavigate('/legal/privacy');
                       }}
-                      className="w-full text-left px-4 py-2 text-xs sm:text-sm text-white/85 hover:bg-white/10 hover:text-white"
+                      className="block w-full text-left px-4 py-2 text-xs sm:text-sm text-white/85 hover:bg-white/10 hover:text-white"
                     >
                       Privacy Policy
-                    </button>
-                    <button
-                      type="button"
+                    </a>
+                    <a
+                      href="/legal/terms"
                       role="menuitem"
-                      onClick={() => {
+                      onClick={(e) => {
+                        e.preventDefault();
                         setLegalMenuOpen(false);
                         onNavigate('/legal/terms');
                       }}
-                      className="w-full text-left px-4 py-2 text-xs sm:text-sm text-white/85 hover:bg-white/10 hover:text-white"
+                      className="block w-full text-left px-4 py-2 text-xs sm:text-sm text-white/85 hover:bg-white/10 hover:text-white"
                     >
                       Terms of Service
-                    </button>
-                    <button
-                      type="button"
+                    </a>
+                    <a
+                      href="/legal/data-security"
                       role="menuitem"
-                      onClick={() => {
+                      onClick={(e) => {
+                        e.preventDefault();
                         setLegalMenuOpen(false);
                         onNavigate('/legal/data-security');
                       }}
-                      className="w-full text-left px-4 py-2 text-xs sm:text-sm text-white/85 hover:bg-white/10 hover:text-white"
+                      className="block w-full text-left px-4 py-2 text-xs sm:text-sm text-white/85 hover:bg-white/10 hover:text-white"
                     >
                       Security & Trust
-                    </button>
+                    </a>
                   </div>
                 )}
               </div>
@@ -228,186 +213,250 @@ export default function LandingPage({
         {/* Main Hero Composition — Exact Reference Structure */}
         <main className="relative z-20 flex-1 flex flex-col items-center justify-center w-full max-w-[1160px] mx-auto px-4 pt-6 sm:pt-8 pb-6 sm:pb-8">
           <div className="relative w-full max-w-[960px] flex flex-col items-center">
-            {/* 3-line background headline behind hooded person matching exact reference Questrial geometry & color mix */}
+            {/* 3-line background headline behind hooded person with editorial serif + geometric sans pairing */}
             <div
               className="relative z-10 text-center w-full pointer-events-none select-none"
-              style={{ fontFamily: '"Questrial", "Outfit", sans-serif' }}
+              style={{ fontFamily: '"Outfit", sans-serif' }}
             >
               <h1
-                className="inline-block mx-auto font-normal tracking-[-0.02em] leading-[0.98] bg-clip-text text-transparent"
+                className="inline-block mx-auto tracking-[-0.02em] leading-[0.98] bg-clip-text text-transparent"
                 style={{
                   backgroundImage:
                     'linear-gradient(90deg, #7EE493 0%, #65E0CD 18%, #5BD2E7 32%, #64C8EC 44%, #9AB0D3 54%, #C5C1EB 64%, #E2E0F0 78%, #F0F0F2 100%)',
                 }}
               >
-                <span className="block text-[clamp(36px,6.1vw,88px)]">Real-Time</span>
-                <span className="block text-[clamp(38px,6.5vw,92px)] uppercase tracking-[0.01em]">
+                <span className="block font-forensic italic font-medium tracking-[0.01em] text-[clamp(38px,6.4vw,90px)]">
+                  Real-Time
+                </span>
+                <span className="block font-semibold uppercase tracking-[0.06em] text-[clamp(36px,6.2vw,88px)]">
                   LOG FORENSICS
                 </span>
-                <span className="block text-[clamp(34px,5.9vw,84px)]">Threat Defense</span>
+                <span className="block font-forensic italic font-medium tracking-[0.01em] text-[clamp(36px,6.2vw,88px)]">
+                  Threat Defense
+                </span>
               </h1>
             </div>
 
             {/* Full unbroken hooded figure + hands + silver chain */}
-            <div className="relative z-20 -mt-[14%] sm:-mt-[148px] md:-mt-[172px] w-[min(90vw,510px)] flex justify-center pointer-events-none">
+            <div className="relative z-20 -mt-[15%] sm:-mt-[168px] md:-mt-[195px] w-[min(94vw,590px)] flex justify-center pointer-events-none">
               <img
                 src="/hero-person.png"
                 alt="Hooded figure breaking a steel chain"
                 className="w-full h-auto object-contain block"
+                style={{
+                  WebkitMaskImage:
+                    'radial-gradient(ellipse 78% 82% at 50% 42%, black 58%, transparent 100%)',
+                  maskImage:
+                    'radial-gradient(ellipse 78% 82% at 50% 42%, black 58%, transparent 100%)',
+                }}
               />
             </div>
 
-            {/* Buttons & Quote positioned cleanly BELOW the horizontal chain */}
-            <div className="relative z-30 mt-3 sm:-mt-[76px] md:-mt-[82px] w-full flex flex-col items-center text-center px-2">
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full max-w-[420px]">
+            {/* Buttons & Quote positioned higher with glassmorphism */}
+            <div className="relative z-30 mt-1 sm:-mt-12 md:-mt-16 w-full flex flex-col items-center text-center px-2">
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4 w-full max-w-[540px]">
                 <button
                   type="button"
                   onClick={onLiveStreaming}
-                  className="select-none w-full sm:w-auto min-w-[185px] min-h-[44px] px-6 py-2.5 rounded-full text-sm font-semibold text-[#0B0D12] bg-gradient-to-r from-[#8CF29E] via-[#B4E4E8] to-[#C2ADFF] hover:brightness-105 active:scale-[0.99] transition-all shadow-[0_0_24px_rgba(140,242,158,0.22)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8CF29E]"
+                  className="select-none w-full sm:w-auto min-w-[235px] min-h-[52px] px-7 py-3.5 rounded-full text-[15px] font-semibold text-white bg-gradient-to-r from-[#8CF29E]/25 via-[#9EE7FF]/20 to-[#C2ADFF]/25 backdrop-blur-xl backdrop-saturate-150 border border-[#8CF29E]/45 hover:from-[#8CF29E]/35 hover:via-[#9EE7FF]/30 hover:to-[#C2ADFF]/35 hover:border-[#8CF29E]/70 active:scale-[0.99] transition-all shadow-[0_8px_32px_rgba(140,242,158,0.18),inset_0_1px_0_rgba(255,255,255,0.28)] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8CF29E]"
                 >
-                  Live Log Tracking
+                  Live Log Tracking (Account)
                 </button>
 
                 <button
                   type="button"
-                  onClick={handleUploadClick}
-                  disabled={isParsing}
-                  className="select-none w-full sm:w-auto min-w-[165px] min-h-[44px] px-6 py-2.5 rounded-full text-sm font-medium text-white bg-black/85 border border-white/30 hover:border-white/60 hover:bg-white/10 active:scale-[0.99] transition-all backdrop-blur-sm disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  onClick={onUploadPage}
+                  className="select-none w-full sm:w-auto min-w-[215px] min-h-[52px] px-7 py-3.5 rounded-full text-[15px] font-medium text-white bg-white/[0.07] backdrop-blur-xl backdrop-saturate-150 border border-white/25 hover:bg-white/[0.14] hover:border-white/45 active:scale-[0.99] transition-all shadow-[0_8px_32px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.2)] whitespace-nowrap focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
-                  {isParsing ? 'Analyzing logs…' : 'Upload Log File'}
+                  Upload &amp; Analyze Log
                 </button>
-
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept=".csv,.json"
-                  onChange={handleFileChange}
-                  aria-label="Upload CSV or JSON log file"
-                  className="sr-only"
-                />
               </div>
-
-              {uploadError && (
-                <div
-                  role="alert"
-                  className="mt-3 max-w-md w-full flex items-center justify-between gap-2.5 rounded-xl border border-red-400/50 bg-red-950/75 px-4 py-2 text-xs sm:text-sm text-red-200 backdrop-blur-md"
-                >
-                  <div className="flex items-center gap-2 text-left">
-                    <AlertCircle className="w-4 h-4 shrink-0 text-red-400" aria-hidden="true" />
-                    <span>{uploadError}</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={onDismissError}
-                    aria-label="Dismiss error"
-                    className="p-1 rounded hover:bg-white/10 shrink-0"
-                  >
-                    <X className="w-4 h-4" aria-hidden="true" />
-                  </button>
-                </div>
-              )}
 
               <p className="mt-4 max-w-[490px] text-xs sm:text-[14px] text-white/80 leading-relaxed font-normal">
                 Detect brute-force breaches, trace lateral movement, and stop data exfiltration before it
                 leaves your vault. Real-time forensics and live log defense in one command center.
               </p>
 
-              {/* Mode 1 client-side privacy reassurance badge */}
+              {/* Mode 1 & Mode 2 honest access note */}
               <div className="mt-3 inline-flex flex-wrap items-center justify-center gap-1.5 text-[11px] sm:text-xs text-white/60">
                 <Lock className="w-3.5 h-3.5 text-[#8CF29E] shrink-0" aria-hidden="true" />
-                <span>Processed locally in your browser. Your log file is never uploaded to any server.</span>
-                <button
-                  type="button"
-                  onClick={() => onNavigate('/legal/privacy')}
+                <span>
+                  Live Log Tracking requires an account. Uploaded files are analyzed locally in your browser.
+                </span>
+                <a
+                  href="/legal/privacy"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('/legal/privacy');
+                  }}
                   className="text-[#9EE7FF] hover:underline font-medium"
                 >
                   Privacy Policy
-                </button>
+                </a>
               </div>
             </div>
           </div>
         </main>
       </div>
 
-      {/* About Us Section */}
+      {/* About Us Section — Clean Editorial Rows (No Cards / No Icons) */}
       <section
         id="about-vaultguard"
-        className="relative z-20 border-t border-white/10 bg-[#050608] py-16 sm:py-20 px-4 sm:px-8"
+        className="relative z-20 border-t border-white/10 bg-[#050608] py-16 sm:py-24 px-4 sm:px-8"
       >
-        <div className="max-w-5xl mx-auto space-y-10">
-          <div className="max-w-2xl">
-            <p className="text-xs font-mono uppercase tracking-[0.2em] text-[#8CF29E]">
+        <div className="max-w-5xl mx-auto">
+          <div className="max-w-2xl pb-10 sm:pb-12">
+            <p className="text-xs font-mono uppercase tracking-[0.2em] text-white/50">
               About VaultGuard
             </p>
             <h2
-              className="mt-2 text-2xl sm:text-4xl font-medium tracking-tight text-white"
+              className="mt-2.5 text-2xl sm:text-4xl font-medium tracking-tight text-white"
               style={{ fontFamily: '"Outfit", Inter, sans-serif' }}
             >
-              Privacy-first log forensics and zero-trust live monitoring.
+              Clear log forensics, built for privacy and speed.
             </h2>
-            <p className="mt-3 text-sm sm:text-base text-white/70 leading-relaxed">
-              VaultGuard separates instant offline investigation from authenticated live defense—so
-              sensitive server logs stay in your control at every step.
+            <p className="mt-3 text-sm sm:text-base text-white/65 leading-relaxed">
+              Investigate uploaded server logs privately in your browser, or connect live servers for
+              real-time threat detection and alerts.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <div className="rounded-xl border border-white/10 bg-white/[0.03] p-6 space-y-2.5">
-              <Cpu className="w-5 h-5 text-[#8CF29E]" aria-hidden="true" />
-              <h3 className="text-base font-semibold text-white">Mode 1: Local Web Worker</h3>
-              <p className="text-xs sm:text-sm text-white/70 leading-relaxed">
-                Upload CSV or JSON logs directly in your browser. Parsing, sliding-window brute-force
-                detection, and threat heat scoring run locally with zero server upload.
+          <div className="divide-y divide-white/10 border-t border-b border-white/10">
+            <div className="py-7 sm:py-8 grid grid-cols-1 md:grid-cols-[72px_260px_1fr] gap-3 md:gap-8 items-baseline">
+              <span className="font-mono text-xs text-white/40">01</span>
+              <h3 className="text-base font-medium text-white">Browser Log Analysis</h3>
+              <p className="text-sm text-white/65 leading-relaxed">
+                Upload CSV or JSON server logs and analyze them directly inside your browser. Your
+                files stay on your device, and results appear immediately.
               </p>
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-white/[0.03] p-6 space-y-2.5">
-              <ShieldCheck className="w-5 h-5 text-[#9EE7FF]" aria-hidden="true" />
-              <h3 className="text-base font-semibold text-white">Mode 2: Zero-Trust /ingest</h3>
-              <p className="text-xs sm:text-sm text-white/70 leading-relaxed">
-                Push whitelisted security events over HTTPS using SHA-256 hashed API keys with
-                automatic PII masking and per-user WebSocket stream isolation.
+            <div className="py-7 sm:py-8 grid grid-cols-1 md:grid-cols-[72px_260px_1fr] gap-3 md:gap-8 items-baseline">
+              <span className="font-mono text-xs text-white/40">02</span>
+              <h3 className="text-base font-medium text-white">Live Server Monitoring</h3>
+              <p className="text-sm text-white/65 leading-relaxed">
+                Connect your server with a private API key to send security events as they happen.
+                Sensitive user details are masked automatically, and breach alerts arrive in real time.
               </p>
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-white/[0.03] p-6 space-y-2.5">
-              <Lock className="w-5 h-5 text-[#C4B5FD]" aria-hidden="true" />
-              <h3 className="text-base font-semibold text-white">Instant Audit & Control</h3>
-              <p className="text-xs sm:text-sm text-white/70 leading-relaxed">
-                Inspect attack timelines, isolate compromised vault targets, export sanitized JSON/CSV
-                reports, or revoke forwarder API keys in one click.
+            <div className="py-7 sm:py-8 grid grid-cols-1 md:grid-cols-[72px_260px_1fr] gap-3 md:gap-8 items-baseline">
+              <span className="font-mono text-xs text-white/40">03</span>
+              <h3 className="text-base font-medium text-white">Timeline &amp; Vault Mapping</h3>
+              <p className="text-sm text-white/65 leading-relaxed">
+                Trace the full attack sequence step by step, see which systems were affected, export
+                clean incident reports, or revoke an API key in one click.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Minimal Legal Footer */}
-      <footer className="relative z-20 border-t border-white/10 bg-[#000000] py-6 px-4 sm:px-8">
-        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/60">
-          <span>© {new Date().getFullYear()} VaultGuard. Cyber Forensics & Log Defense.</span>
-          <div className="flex flex-wrap items-center gap-5">
-            <button
-              type="button"
-              onClick={() => onNavigate('/legal/privacy')}
-              className="hover:text-white transition-colors"
-            >
-              Privacy Policy
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('/legal/terms')}
-              className="hover:text-white transition-colors"
-            >
-              Terms of Service
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('/legal/data-security')}
-              className="hover:text-white transition-colors"
-            >
-              Security & Trust
-            </button>
+      {/* Footer */}
+      <footer className="relative z-20 border-t border-white/10 bg-[#030406] py-10 sm:py-12 px-4 sm:px-8">
+        <div className="max-w-5xl mx-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 pb-8 border-b border-white/10">
+            <div className="space-y-2.5">
+              <div className="flex items-center gap-3">
+                <img
+                  src="/favicon-192x192.png"
+                  alt="VaultGuard logo"
+                  className="w-10 h-10 sm:w-11 sm:h-11 object-contain"
+                />
+                <span
+                  className="text-2xl sm:text-[26px] font-medium tracking-tight text-white leading-none"
+                  style={{ fontFamily: '"Outfit", Inter, sans-serif' }}
+                >
+                  VaultGuard
+                </span>
+              </div>
+              <p className="text-xs text-white/55 leading-relaxed max-w-xs">
+                Local log forensics and real-time server threat monitoring.
+              </p>
+            </div>
+
+            <div className="space-y-2.5">
+              <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-white/45">
+                Platform
+              </p>
+              <ul className="space-y-1.5 text-xs text-white/70">
+                <li>
+                  <button
+                    type="button"
+                    onClick={onUploadPage}
+                    className="hover:text-white transition-colors"
+                  >
+                    Upload &amp; Analyze Log
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={onLiveStreaming}
+                    className="hover:text-white transition-colors"
+                  >
+                    Live Log Tracking (Account)
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => scrollToSection('about-vaultguard')}
+                    className="hover:text-white transition-colors"
+                  >
+                    About VaultGuard
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            <div className="space-y-2.5">
+              <p className="text-[11px] font-mono uppercase tracking-[0.18em] text-white/45">
+                Legal &amp; Trust
+              </p>
+              <ul className="space-y-1.5 text-xs text-white/70">
+                <li>
+                  <a
+                    href="/legal/privacy"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate('/legal/privacy');
+                    }}
+                    className="hover:text-white transition-colors"
+                  >
+                    Privacy Policy
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/legal/terms"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate('/legal/terms');
+                    }}
+                    className="hover:text-white transition-colors"
+                  >
+                    Terms of Service
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/legal/data-security"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate('/legal/data-security');
+                    }}
+                    className="hover:text-white transition-colors"
+                  >
+                    Security &amp; Trust
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-white/50 text-center sm:text-left">
+            <span>© {new Date().getFullYear()} VaultGuard. Cyber Forensics &amp; Log Defense.</span>
           </div>
         </div>
       </footer>

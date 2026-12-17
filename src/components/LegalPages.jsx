@@ -1,5 +1,4 @@
-import { useEffect, useRef } from 'react';
-import { ArrowLeft, ShieldCheck, Lock, FileWarning, Scale, X, ExternalLink } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 export const LEGAL_DOCUMENTS = {
   privacy: {
@@ -17,20 +16,23 @@ export const LEGAL_DOCUMENTS = {
         ],
       },
       {
-        heading: '2. Mode 2 — Live Log Tracking & Account Data',
+        heading: '2. Mode 2 — Live Log Tracking & Account Data (DPDP Act, 2023)',
         points: [
-          'Account & Authentication Data: Your email address, salted cryptographic password hash (never plaintext), SHA-256 hashed API keys, and any investigation summaries you explicitly save.',
+          'Purpose Limitation & Minimal Collection: Your email address and password are collected strictly for account authentication, API key ownership, and sending security breach alerts you opted into. They are never sold, rented, or used for advertising.',
+          'No Plaintext Password Storage: Passwords are immediately salted and hashed using a one-way cryptographic algorithm (bcrypt/argon2). VaultGuard never stores, views, or logs plaintext passwords.',
+          'Voluntary Consent (Section 6, DPDP Act 2023): Creating an account is completely optional—Mode 1 operates without any personal data. By creating a Mode 2 account, you provide free, specific, and informed consent for the purposes stated above.',
           'Whitelisted Live Log Metadata: Only structured security telemetry fields submitted to /ingest are processed: timestamp, ip, user, action, status, resource, session_id, and optional bytes_out.',
           'Automatic PII Masking on /ingest: Usernames, email addresses, and account identifiers inside incoming live events are masked before persistent storage or WebSocket broadcast (e.g., a***@domain.com).',
-          'Email Security Alerts: Your email is used strictly for high-severity breach notifications with rate-limit cooldowns (5–10 minutes per intruder/user) to prevent alert flooding. VaultGuard never sends marketing spam.',
+          'Email Security Alerts: Your email is used strictly for high-severity breach notifications with rate-limit cooldowns (5–10 minutes per intruder/user) to prevent alert flooding.',
         ],
       },
       {
-        heading: '3. Your Data Rights',
+        heading: '3. Data Retention, Erasure & Grievance Redressal (DPDP Act, 2023)',
         points: [
           'Access & Export: View and export saved investigations as JSON or CSV reports at any time.',
-          'Key Revocation: Revoke any active forwarder API key in one click from the Live Stream dashboard.',
-          'Permanent Deletion: Delete saved investigations or request full account deletion to remove associated metadata and hashed credentials.',
+          'Key Revocation: Revoke any active forwarder API key in one click from the Live Log Tracking dashboard.',
+          'Right to Withdraw Consent & Erasure (Sections 6 & 12): You may withdraw consent and request permanent deletion of your account, email address, hashed credentials, and saved investigations at any time. Upon deletion, personal data is purged except where retention is required by applicable law.',
+          'Grievance Redressal (Section 13): For any privacy, consent, or data erasure concern under the Digital Personal Data Protection Act, 2023, contact the VaultGuard Grievance Officer at grievance@vaultguard.app before initiating external proceedings.',
         ],
       },
     ],
@@ -56,10 +58,10 @@ export const LEGAL_DOCUMENTS = {
         ],
       },
       {
-        heading: '3. Prohibited Data in Log Payloads',
+        heading: '3. Prohibited Data & User Responsibility for Credentials',
         points: [
           'You must NOT include plaintext passwords, private cryptographic keys, bearer/session tokens, API secrets, payment card numbers (PAN/CVV), or unredacted sensitive personal data in uploaded or streamed log payloads.',
-          'You are responsible for configuring client-side log redaction before forwarding events to VaultGuard.',
+          'You are solely responsible for configuring client-side log redaction before forwarding events to VaultGuard. VaultGuard disclaims liability for third-party credentials or unredacted personal data inadvertently pushed by your own log forwarder.',
         ],
       },
       {
@@ -73,7 +75,7 @@ export const LEGAL_DOCUMENTS = {
   },
   'data-security': {
     route: '/legal/data-security',
-    title: 'Data Handling & Zero-Trust Ingestion Policy',
+    title: 'Data Handling & Security Policy',
     subtitle: 'Architectural safeguards governing /ingest, API keys, PII masking, and WebSocket isolation.',
     effectiveDate: 'December 18, 2026',
     sections: [
@@ -104,126 +106,116 @@ export const LEGAL_DOCUMENTS = {
 
 export function LegalDisclaimerBanner() {
   return (
-    <div className="rounded-lg border border-forensic-gold/35 bg-forensic-gold/10 px-4 py-3 text-xs text-forensic-text/90 leading-relaxed flex items-start gap-2.5">
-      <Scale className="w-4 h-4 text-forensic-gold shrink-0 mt-0.5" aria-hidden="true" />
-      <p>
-        <strong className="font-semibold text-forensic-gold">Legal Template Notice:</strong> These
-        documents are product-aligned legal templates for VaultGuard (aligned with the DPDP Act 2023,
-        India IT Act principles, and GDPR best practices) and should be reviewed by qualified legal
-        counsel before commercial launch.
-      </p>
-    </div>
+    <p className="text-xs text-neutral-500 border-l-2 border-neutral-300 pl-3 py-0.5 leading-relaxed">
+      Legal Template Notice: These documents are product-aligned legal templates for VaultGuard (aligned with
+      the DPDP Act 2023, India IT Act principles, and GDPR best practices) and should be reviewed by
+      qualified legal counsel before commercial launch.
+    </p>
   );
 }
 
-export function LegalPage({ docKey, onNavigate }) {
+export function LegalPage({ docKey = 'privacy', onNavigate }) {
   const doc = LEGAL_DOCUMENTS[docKey] || LEGAL_DOCUMENTS.privacy;
 
   const navLinks = [
-    { key: 'privacy', label: 'Privacy Policy', path: '/legal/privacy', icon: Lock },
-    { key: 'terms', label: 'Terms of Service', path: '/legal/terms', icon: FileWarning },
-    { key: 'data-security', label: 'Security & Trust', path: '/legal/data-security', icon: ShieldCheck },
+    { key: 'privacy', label: 'Privacy Policy', path: '/legal/privacy' },
+    { key: 'terms', label: 'Terms of Service', path: '/legal/terms' },
+    { key: 'data-security', label: 'Security & Trust', path: '/legal/data-security' },
   ];
 
-  return (
-    <div className="vg-dark-forensic min-h-screen bg-forensic-bg text-forensic-text flex flex-col">
-      {/* Top dark forensic bar */}
-      <header className="border-b border-white/10 bg-forensic-surface/80 backdrop-blur-md sticky top-0 z-20">
-        <div className="max-w-5xl mx-auto px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <button
-              type="button"
-              onClick={() => onNavigate('/')}
-              className="font-forensic text-2xl font-semibold tracking-tight text-forensic-text hover:text-forensic-gold transition-colors"
-            >
-              VaultGuard
-            </button>
-            <span className="hidden sm:inline-block text-xs font-mono uppercase tracking-widest text-forensic-gold/90 px-2 py-0.5 rounded border border-forensic-gold/30">
-              Trust & Legal
-            </span>
-          </div>
+  const handleNav = (e, path) => {
+    if (onNavigate) {
+      e.preventDefault();
+      onNavigate(path);
+    }
+  };
 
-          <div className="flex items-center gap-2 sm:gap-3">
+  const handleBack = () => {
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+      window.history.back();
+      return;
+    }
+    if (onNavigate) onNavigate('/');
+  };
+
+  return (
+    <div className="min-h-screen bg-white text-neutral-900 font-sans flex flex-col">
+      <header className="border-b border-neutral-200 bg-white">
+        <div className="max-w-3xl mx-auto px-5 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => onNavigate('/')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-white/15 text-xs font-medium text-forensic-text/90 hover:border-forensic-gold/60 hover:text-forensic-gold transition-colors"
+              onClick={handleBack}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-600 hover:text-neutral-900 transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Home</span>
+              <span>Back</span>
             </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('/dashboard')}
-              className="px-3 py-1.5 rounded-lg bg-forensic-gold text-[#0B0D12] hover:brightness-105 text-xs font-semibold transition-all"
+            <span className="text-neutral-300" aria-hidden="true">|</span>
+            <a
+              href="/"
+              onClick={(e) => handleNav(e, '/')}
+              className="text-sm font-semibold text-neutral-900 hover:underline"
             >
-              Open Dashboard
-            </button>
+              VaultGuard
+            </a>
           </div>
+
+          <nav aria-label="Legal documents" className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium">
+            {navLinks.map((item) => {
+              const active = item.key === docKey;
+              return (
+                <a
+                  key={item.key}
+                  href={item.path}
+                  onClick={(e) => handleNav(e, item.path)}
+                  className={
+                    active
+                      ? 'text-neutral-900 underline underline-offset-4'
+                      : 'text-neutral-500 hover:text-neutral-900 transition-colors'
+                  }
+                >
+                  {item.label}
+                </a>
+              );
+            })}
+          </nav>
         </div>
       </header>
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-8 py-8 sm:py-12 space-y-8">
-        {/* Sub-navigation between the 3 legal pages */}
-        <nav aria-label="Legal documents" className="flex flex-wrap gap-2">
-          {navLinks.map((item) => {
-            const Icon = item.icon;
-            const active = item.key === docKey;
-            return (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() => onNavigate(item.path)}
-                aria-current={active ? 'page' : undefined}
-                className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium border transition-colors ${
-                  active
-                    ? 'border-forensic-gold bg-forensic-gold/15 text-forensic-gold'
-                    : 'border-white/10 bg-forensic-surface text-forensic-text/80 hover:border-white/25 hover:text-forensic-text'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{item.label}</span>
-              </button>
-            );
-          })}
-        </nav>
+      <main className="flex-1 max-w-3xl w-full mx-auto px-5 sm:px-6 py-10 sm:py-14 space-y-8">
+        <header className="border-b border-neutral-200 pb-6 space-y-2">
+          <p className="text-xs text-neutral-500">Effective Date: {doc.effectiveDate}</p>
+          <h1 className="text-2xl sm:text-3xl font-semibold text-neutral-900 tracking-tight">
+            {doc.title}
+          </h1>
+          <p className="text-sm sm:text-base text-neutral-600 leading-relaxed">
+            {doc.subtitle}
+          </p>
+        </header>
 
         <LegalDisclaimerBanner />
 
-        <article className="rounded-xl border border-white/10 bg-forensic-surface p-6 sm:p-10 space-y-8">
-          <div className="border-b border-white/10 pb-6">
-            <p className="font-mono text-xs uppercase tracking-[0.18em] text-forensic-gold">
-              Effective Date: {doc.effectiveDate}
-            </p>
-            <h1 className="mt-2 font-forensic text-3xl sm:text-4xl font-semibold text-forensic-text leading-tight">
-              {doc.title}
-            </h1>
-            <p className="mt-2.5 text-sm sm:text-base text-forensic-text/75 leading-relaxed">
-              {doc.subtitle}
-            </p>
-          </div>
-
-          <div className="space-y-7">
-            {doc.sections.map((section) => (
-              <section key={section.heading} className="space-y-3">
-                <h2 className="font-forensic text-2xl font-medium text-forensic-gold">
-                  {section.heading}
-                </h2>
-                <ul className="space-y-2.5 text-sm text-forensic-text/85 leading-relaxed list-disc pl-5">
-                  {section.points.map((point) => (
-                    <li key={point}>{point}</li>
-                  ))}
-                </ul>
-              </section>
-            ))}
-          </div>
+        <article className="space-y-8">
+          {doc.sections.map((section) => (
+            <section key={section.heading} className="space-y-2.5">
+              <h2 className="text-base sm:text-lg font-semibold text-neutral-900">
+                {section.heading}
+              </h2>
+              <ul className="space-y-2 text-sm text-neutral-700 leading-relaxed list-disc pl-5">
+                {section.points.map((point) => (
+                  <li key={point}>{point}</li>
+                ))}
+              </ul>
+            </section>
+          ))}
 
           {docKey === 'data-security' && (
-            <section className="rounded-lg border border-white/10 bg-forensic-bg p-5 space-y-3">
-              <h3 className="font-mono text-xs uppercase tracking-wider text-forensic-gold">
-                Whitelisted /ingest Event Schema
-              </h3>
-              <pre className="font-mono text-xs text-forensic-text/90 overflow-x-auto leading-relaxed">
+            <section className="space-y-2.5 pt-2">
+              <h2 className="text-base sm:text-lg font-semibold text-neutral-900">
+                4. Whitelisted /ingest Event Schema
+              </h2>
+              <pre className="rounded-md border border-neutral-200 bg-neutral-50 p-4 text-xs text-neutral-800 overflow-x-auto leading-relaxed">
 {`{
   "timestamp": "2026-12-18T02:14:03Z",
   "ip": "185.22.10.4",
@@ -240,120 +232,34 @@ export function LegalPage({ docKey, onNavigate }) {
         </article>
       </main>
 
-      <footer className="border-t border-white/10 py-6 px-4 sm:px-8">
-        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-forensic-text/60">
-          <p>VaultGuard Digital Forensics — Product-Aligned Compliance Templates</p>
-          <div className="flex flex-wrap items-center gap-4">
-            <button type="button" onClick={() => onNavigate('/legal/privacy')} className="hover:text-forensic-gold">
+      <footer className="border-t border-neutral-200 py-6 px-5 sm:px-6 bg-white">
+        <div className="max-w-3xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-500">
+          <p>© {new Date().getFullYear()} VaultGuard</p>
+          <div className="flex flex-wrap items-center gap-5">
+            <a
+              href="/legal/privacy"
+              onClick={(e) => handleNav(e, '/legal/privacy')}
+              className="hover:text-neutral-900"
+            >
               Privacy Policy
-            </button>
-            <button type="button" onClick={() => onNavigate('/legal/terms')} className="hover:text-forensic-gold">
+            </a>
+            <a
+              href="/legal/terms"
+              onClick={(e) => handleNav(e, '/legal/terms')}
+              className="hover:text-neutral-900"
+            >
               Terms of Service
-            </button>
-            <button type="button" onClick={() => onNavigate('/legal/data-security')} className="hover:text-forensic-gold">
-              Security & Trust
-            </button>
+            </a>
+            <a
+              href="/legal/data-security"
+              onClick={(e) => handleNav(e, '/legal/data-security')}
+              className="hover:text-neutral-900"
+            >
+              Security &amp; Trust
+            </a>
           </div>
         </div>
       </footer>
     </div>
-  );
-}
-
-/**
- * In-app modal viewer for legal documents so users inspecting Terms / Privacy
- * from Sign Up or Upload screens do not lose form state.
- */
-export function LegalModal({ docKey, onClose, onOpenFullPage }) {
-  const dialogRef = useRef(null);
-  const doc = docKey ? LEGAL_DOCUMENTS[docKey] : null;
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (doc) {
-      if (!dialog.open) dialog.showModal();
-    } else if (dialog.open) {
-      dialog.close();
-    }
-  }, [doc]);
-
-  return (
-    <dialog
-      ref={dialogRef}
-      onCancel={(e) => {
-        e.preventDefault();
-        onClose();
-      }}
-      onClick={(e) => {
-        if (e.target === dialogRef.current) onClose();
-      }}
-      aria-labelledby="vg-legal-modal-title"
-      className="vg-dialog vg-dark-forensic rounded-xl border border-white/15 bg-forensic-bg text-forensic-text p-0 shadow-modal w-[min(94vw,680px)] max-h-[85vh] m-auto"
-    >
-      {doc && (
-        <div className="flex flex-col max-h-[85vh]">
-          <div className="px-6 py-4 border-b border-white/10 bg-forensic-surface flex items-center justify-between gap-4">
-            <div>
-              <h2 id="vg-legal-modal-title" className="font-forensic text-2xl font-semibold text-forensic-text">
-                {doc.title}
-              </h2>
-              <p className="text-xs font-mono text-forensic-gold mt-0.5">
-                Effective {doc.effectiveDate}
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              {onOpenFullPage && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClose();
-                    onOpenFullPage(doc.route);
-                  }}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-white/15 text-xs text-forensic-text/85 hover:text-forensic-gold hover:border-forensic-gold/50"
-                >
-                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Full page</span>
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close legal document"
-                className="p-1.5 rounded-lg text-forensic-text/70 hover:text-white hover:bg-white/10"
-              >
-                <X className="w-4 h-4" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-
-          <div className="p-6 overflow-y-auto space-y-5 text-sm">
-            <LegalDisclaimerBanner />
-            {doc.sections.map((section) => (
-              <section key={section.heading} className="space-y-2">
-                <h3 className="font-forensic text-xl font-medium text-forensic-gold">
-                  {section.heading}
-                </h3>
-                <ul className="space-y-2 text-xs sm:text-sm text-forensic-text/85 leading-relaxed list-disc pl-5">
-                  {section.points.map((point) => (
-                    <li key={point}>{point}</li>
-                  ))}
-                </ul>
-              </section>
-            ))}
-          </div>
-
-          <div className="px-6 py-3.5 border-t border-white/10 bg-forensic-surface flex justify-end">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 rounded-lg bg-forensic-gold text-[#0B0D12] text-xs font-semibold hover:brightness-105"
-            >
-              Close
-            </button>
-          </div>
-        </div>
-      )}
-    </dialog>
   );
 }

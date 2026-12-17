@@ -102,14 +102,15 @@ export function getSampleLogRows() {
  * for stress-testing the Web Worker detector and Logs/Analytics views.
  */
 export function get500RowSampleLogs() {
-  const normalUsers = ['maya.patel', 'liam.chen', 'svc_backup', 'olivia.ross', 'dev.ci'];
+  const normalUsers = ['maya.patel', 'liam.chen', 'olivia.ross', 'dev.ci', 'ops.monitor'];
   const normalIPs = ['10.14.2.18', '10.14.8.44', '10.14.12.7', '172.16.4.22'];
   const resources = ['web_server', 'login_page', 'data_storage'];
   const rows = [];
 
-  const baseMs = Date.parse('2026-12-17T01:30:00Z');
-  for (let i = 0; i < 475; i++) {
-    const ts = new Date(baseMs + i * 3500).toISOString();
+  // 475 legitimate daytime business-hour events (09:00Z - 16:55Z) so normal IPs are never false-flagged
+  const baseMs = Date.parse('2026-12-17T09:00:00Z');
+  for (let i = 0; i < 474; i++) {
+    const ts = new Date(baseMs + i * 55000).toISOString();
     rows.push({
       timestamp: ts,
       ip: normalIPs[i % normalIPs.length],
@@ -123,75 +124,74 @@ export function get500RowSampleLogs() {
     });
   }
 
-  // Embed multi-stage attack rows from 45.33.12.9 & 185.22.10.4
+  // Embed a realistic, coordinated 26-event digital heist (Recon -> Brute Force -> Breach -> Pivot -> Loot)
   const attackRows = [
     {
-      timestamp: '2026-12-17T02:00:00Z',
-      ip: '45.33.12.9',
+      timestamp: '2026-12-17T02:11:05Z',
+      ip: '185.220.101.42',
       user: 'anonymous',
       action: 'port_scan',
       status: 'suspicious',
       resource: 'web_server',
-      session_id: 'sess_atk_1',
-      bytes_out: 14200,
-      pages_scanned: 40,
-      details: 'Scanned 40 pages',
+      session_id: 'sess_tor_01',
+      bytes_out: 16400,
+      pages_scanned: 48,
+      details: 'Probed 48 endpoints (/.env, /admin, /api/keys)',
     },
     ...Array.from({ length: 12 }, (_, idx) => ({
-      timestamp: `2026-12-17T02:05:${String(idx * 3).padStart(2, '0')}Z`,
-      ip: '45.33.12.9',
+      timestamp: `2026-12-17T02:12:${String(idx * 4).padStart(2, '0')}Z`,
+      ip: '185.220.101.42',
       user: 'admin',
       action: 'login',
       status: 'failed',
       resource: 'login_page',
-      session_id: 'sess_atk_2',
-      bytes_out: 480,
-      details: 'Failed admin authentication attempt',
+      session_id: 'sess_tor_02',
+      bytes_out: 512,
+      details: `Rapid brute-force attempt #${idx + 1}`,
     })),
     {
-      timestamp: '2026-12-17T02:06:00Z',
-      ip: '45.33.12.9',
+      timestamp: '2026-12-17T02:12:55Z',
+      ip: '185.220.101.42',
       user: 'admin',
       action: 'login',
       status: 'success',
       resource: 'admin_account',
-      session_id: 'sess_atk_2',
-      bytes_out: 19400,
-      details: 'Successful login as admin',
+      session_id: 'sess_tor_02',
+      bytes_out: 22800,
+      details: 'Successful login as admin after 12 failed attempts',
+    },
+    ...Array.from({ length: 10 }, (_, idx) => ({
+      timestamp: `2026-12-17T02:13:${String(idx * 4).padStart(2, '0')}Z`,
+      ip: '45.33.12.9',
+      user: 'svc_backup',
+      action: 'login',
+      status: 'failed',
+      resource: 'login_page',
+      session_id: 'sess_atk_3',
+      bytes_out: 480,
+      details: `Credential stuffing attempt #${idx + 1}`,
+    })),
+    {
+      timestamp: '2026-12-17T02:14:10Z',
+      ip: '45.33.12.9',
+      user: 'admin',
+      action: 'db_query',
+      status: 'success',
+      resource: 'admin_account',
+      session_id: 'sess_atk_4',
+      bytes_out: 48200,
+      details: 'Lateral pivot: enumerated vault encryption keys',
     },
     {
-      timestamp: '2026-12-17T02:10:00Z',
+      timestamp: '2026-12-17T02:15:30Z',
       ip: '45.33.12.9',
       user: 'admin',
       action: 'export',
       status: 'success',
       resource: 'data_storage',
-      session_id: 'sess_atk_2',
+      session_id: 'sess_atk_4',
       bytes_out: Math.round(2.4 * 1024 * 1024 * 1024),
-      details: 'Downloaded 2.4 GB',
-    },
-    ...Array.from({ length: 10 }, (_, idx) => ({
-      timestamp: `2026-12-17T02:12:${String(idx * 4).padStart(2, '0')}Z`,
-      ip: '185.22.10.4',
-      user: 'svc_backup',
-      action: 'login',
-      status: 'failed',
-      resource: 'login_page',
-      session_id: 'sess_atk_3',
-      bytes_out: 512,
-      details: 'Credential stuffing attempt',
-    })),
-    {
-      timestamp: '2026-12-17T02:13:10Z',
-      ip: '185.22.10.4',
-      user: 'svc_backup',
-      action: 'port_scan',
-      status: 'suspicious',
-      resource: 'web_server',
-      session_id: 'sess_atk_3',
-      bytes_out: 8200,
-      pages_scanned: 18,
-      details: 'Secondary probe detected',
+      details: 'Exfiltrated 2.4 GB customer ledger archive',
     },
   ];
 

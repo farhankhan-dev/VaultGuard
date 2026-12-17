@@ -1,22 +1,33 @@
 import Papa from 'papaparse';
 
 export const MAX_FILE_SIZE_BYTES = 20 * 1024 * 1024; // 20 MB DoS guard
+export const MAX_LOG_ROWS = 50000; // Memory DoS guard
 const ALLOWED_EXTENSIONS = ['.csv', '.json'];
+const ALLOWED_MIME_TYPES = new Set([
+  'text/csv',
+  'application/csv',
+  'application/vnd.ms-excel',
+  'application/json',
+  'text/json',
+  'text/plain',
+]);
+const DANGEROUS_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
 /**
- * Strip control characters and clamp length to prevent log-based memory/UI abuse.
+ * Strip control characters, HTML angle brackets, and clamp length to prevent log-based XSS/UI abuse.
  */
 export function sanitizeLogString(value, maxLength = 160) {
   if (value === null || value === undefined) return '';
   const str = String(value)
     // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u001F\u007F]/g, ' ')
+    .replace(/[<>]/g, '')
     .trim();
   return str.length > maxLength ? `${str.slice(0, maxLength - 1)}…` : str;
 }
 
 /**
- * Validate uploaded file extension and size before reading into memory.
+ * Validate uploaded file name, extension, MIME type, and size before reading into memory.
  */
 export function validateLogFile(file) {
   if (!file) {
@@ -24,6 +35,13 @@ export function validateLogFile(file) {
   }
 
   const name = file.name || '';
+  if (!name || /[\u0000\\/]|\.\./.test(name)) {
+    return {
+      valid: false,
+      error: 'Invalid file name. Please select a clean .csv or .json file.',
+    };
+  }
+
   const lower = name.toLowerCase();
   const ext = ALLOWED_EXTENSIONS.find((allowed) => lower.endsWith(allowed));
 
@@ -31,6 +49,13 @@ export function validateLogFile(file) {
     return {
       valid: false,
       error: 'Unsupported file format. Please upload a .csv or .json log file.',
+    };
+  }
+
+  if (file.type && !ALLOWED_MIME_TYPES.has(file.type.toLowerCase())) {
+    return {
+      valid: false,
+      error: 'Unsupported file MIME type. Only plain CSV or JSON log files are allowed.',
     };
   }
 
@@ -223,6 +248,10 @@ export function formatDisplayTime(rawTimestamp, ms) {
   return `${hh}:${mm}`;
 }
 
+function safeJsonParse(rawText) {
+  return JSON.parse(rawText, (key, val) => (DANGEROUS_KEYS.has(key) ? undefined : val));
+}
+
 /**
  * Parse CSV or JSON text content into normalized log events.
  */
@@ -231,13 +260,22 @@ export function parseLogContent(text, format) {
     throw new Error('The uploaded file contains no readable log data.');
   }
 
+  // Reject binary / disguised payloads containing null bytes
+  if (text.includes('\u0000')) {
+    throw new Error('Invalid binary content detected. Only plain text CSV or JSON logs are allowed.');
+  }
+
   let rawRows = [];
 
   if (format === 'csv') {
     const result = Papa.parse(text, {
       header: true,
       skipEmptyLines: 'greedy',
-      transformHeader: (header) => header.trim().toLowerCase().replace(/\s+/g, '_'),
+      preview: MAX_LOG_ROWS + 1,
+      transformHeader: (header) => {
+        const clean = header.trim().toLowerCase().replace(/\s+/g, '_');
+        return DANGEROUS_KEYS.has(clean) ? `col_${clean}` : clean;
+      },
     });
 
     if (result.errors && result.errors.length > 0 && (!result.data || result.data.length === 0)) {
@@ -248,7 +286,7 @@ export function parseLogContent(text, format) {
   } else if (format === 'json') {
     const trimmed = text.trim();
     try {
-      const parsed = JSON.parse(trimmed);
+      const parsed = safeJsonParse(trimmed);
       if (Array.isArray(parsed)) {
         rawRows = parsed;
       } else if (parsed && typeof parsed === 'object') {
@@ -257,9 +295,12 @@ export function parseLogContent(text, format) {
     } catch {
       // Fallback: try NDJSON (one JSON object per line)
       const lines = trimmed.split(/\r?\n/).filter((l) => l.trim().length > 0);
+      if (lines.length > MAX_LOG_ROWS) {
+        throw new Error(`File exceeds the ${MAX_LOG_ROWS.toLocaleString()} row safety limit.`);
+      }
       rawRows = lines.map((line, i) => {
         try {
-          return JSON.parse(line);
+          return safeJsonParse(line);
         } catch {
           throw new Error(`Invalid JSON syntax near line ${i + 1}.`);
         }
@@ -267,6 +308,10 @@ export function parseLogContent(text, format) {
     }
   } else {
     throw new Error('Unsupported format. Only CSV and JSON are accepted.');
+  }
+
+  if (rawRows.length > MAX_LOG_ROWS) {
+    throw new Error(`File exceeds the ${MAX_LOG_ROWS.toLocaleString()} row safety limit.`);
   }
 
   const normalized = rawRows

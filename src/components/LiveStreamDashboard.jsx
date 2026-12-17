@@ -15,6 +15,7 @@ import {
   UploadCloud,
   ShieldAlert,
   ShieldCheck,
+  Activity,
 } from 'lucide-react';
 import ThreatScoreCard from './ThreatScoreCard';
 import BrandLogo from './BrandLogo';
@@ -101,24 +102,25 @@ export default function LiveStreamDashboard({
   hasUploadedFile = false,
   user,
   thresholds,
-  blockedIPs = [],
-  onToggleBlockIP,
   onBackToDashboard,
   onSignOut,
   onNavigate,
 }) {
   const token = user?.accessToken || '';
 
-  // WebSocket & live telemetry state
-  const [isStreaming, setIsStreaming] = useState(true);
-  const [wsState, setWsState] = useState('connecting'); // 'connecting' | 'open' | 'closed' | 'error'
+  // Workspace view tab: 'monitor' | 'setup'
+  const [activeView, setActiveView] = useState('monitor');
+
+  // WebSocket & live telemetry state (OFF by default)
+  const [isStreaming, setIsStreaming] = useState(false);
+  const [wsState, setWsState] = useState('closed'); // 'connecting' | 'open' | 'closed' | 'error'
   const [wsError, setWsError] = useState('');
   const [liveEvents, setLiveEvents] = useState([]);
   const [liveAlerts, setLiveAlerts] = useState([]);
   const [backendRooms, setBackendRooms] = useState(null);
   const [backendScore, setBackendScore] = useState(null);
 
-  // Step 1-5 Compliant API Key & Integration state
+  // API Key & Integration state
   const [apiKeys, setApiKeys] = useState([]);
   const [keysLoading, setKeysLoading] = useState(false);
   const [keyLabel, setKeyLabel] = useState('Production Forwarder');
@@ -131,9 +133,8 @@ export default function LiveStreamDashboard({
   const [copiedKey, setCopiedKey] = useState(false);
   const [copiedSnippet, setCopiedSnippet] = useState(false);
   const [snippetTab, setSnippetTab] = useState('curl'); // 'curl' | 'node' | 'python' | 'fluentbit'
-  const [revokeTarget, setRevokeTarget] = useState(null); // key object pending confirmation
+  const [revokeTarget, setRevokeTarget] = useState(null);
 
-  const [showKeyPanel, setShowKeyPanel] = useState(true);
   const [apiError, setApiError] = useState('');
   const [ingestNotice, setIngestNotice] = useState('');
   const [isSendingIngest, setIsSendingIngest] = useState(false);
@@ -173,7 +174,7 @@ export default function LiveStreamDashboard({
     }
   }, [revokeTarget]);
 
-  // Connect WebSocket to wss://vaultguard-backend-u2w2.onrender.com/ws/live?token=<jwt>
+  // Connect WebSocket to /ws/live?token=<jwt>
   useEffect(() => {
     if (!token || !isStreaming) {
       if (wsRef.current) {
@@ -289,9 +290,19 @@ export default function LiveStreamDashboard({
     return [...localAnalysis.timeline, ...alertTimeline].slice(-12);
   }, [liveAlerts, localAnalysis.timeline]);
 
-  const recentFeed = useMemo(() => {
-    return [...localAnalysis.enrichedRows].reverse().slice(0, 15);
+  const LIVE_ROWS_PER_PAGE = 25;
+  const [livePage, setLivePage] = useState(1);
+
+  const orderedFeed = useMemo(() => {
+    return [...localAnalysis.enrichedRows].reverse();
   }, [localAnalysis.enrichedRows]);
+
+  const liveTotalPages = Math.max(1, Math.ceil(orderedFeed.length / LIVE_ROWS_PER_PAGE));
+  const safeLivePage = Math.min(livePage, liveTotalPages);
+  const liveStartIdx = (safeLivePage - 1) * LIVE_ROWS_PER_PAGE;
+  const recentFeed = useMemo(() => {
+    return orderedFeed.slice(liveStartIdx, liveStartIdx + LIVE_ROWS_PER_PAGE);
+  }, [orderedFeed, liveStartIdx]);
 
   const canGenerateKey = Boolean(keyLabel.trim()) && attestOwner && attestNoSecrets;
 
@@ -357,8 +368,8 @@ export default function LiveStreamDashboard({
   const sendEventsToIngest = async (events, label) => {
     const keyToUse = activeApiKey.trim();
     if (!keyToUse) {
-      setShowKeyPanel(true);
-      setApiError('Create or paste an API key first to send events to POST /ingest.');
+      setActiveView('setup');
+      setApiError('Generate or paste an API key below before testing POST /ingest.');
       return;
     }
 
@@ -366,8 +377,13 @@ export default function LiveStreamDashboard({
     setIngestNotice('');
     setIsSendingIngest(true);
     try {
+      // Ensure WebSocket listener is active so ingested events appear live
+      if (!isStreaming) {
+        setIsStreaming(true);
+      }
       await ingestLogs(keyToUse, events);
       setIngestNotice(`Sent ${events.length} events (${label}) to /ingest.`);
+      setActiveView('monitor');
     } catch (err) {
       setApiError(err instanceof Error ? err.message : 'Failed to ingest log events.');
     } finally {
@@ -485,206 +501,157 @@ requests.post(
   };
 
   return (
-    <div className="min-h-screen bg-canvas flex flex-col lg:flex-row">
-      {/* Dark sidebar-style navigation & live controls */}
-      <aside className="bg-sidebar text-white lg:w-[240px] shrink-0 px-5 py-5 lg:py-6 flex flex-col justify-between">
-        <div>
-<<<<<<< HEAD
-          <div className="flex items-center justify-between lg:block">
-            <span className="font-brand text-2xl tracking-tight text-white">VaultGuard</span>
-            <div className="lg:mt-3 inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/10 text-xs font-medium">
-=======
-          <div className="flex items-center justify-between md:block">
-            <span className="font-brand text-2xl tracking-tight text-white inline-flex items-center gap-2.5">
-              <BrandLogo className="w-7 h-7" />
+    <div className="min-h-screen vg-dashboard-bg text-ink flex flex-col">
+      {/* Sticky responsive top navigation bar */}
+      <header className="sticky top-0 z-30 border-b border-warmborder bg-white/90 backdrop-blur-md">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+          {/* Left: Brand + Status */}
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                onBackToDashboard();
+              }}
+              className="font-brand text-lg sm:text-xl tracking-tight text-ink inline-flex items-center gap-2"
+            >
+              <BrandLogo className="w-6 h-6" />
               <span>VaultGuard</span>
-            </span>
-            <div className="md:mt-3 inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/10 text-xs font-medium">
->>>>>>> d2f1da9b831cb16763db6f9debf113a8df7f62a4
+            </a>
+            <span
+              role="status"
+              aria-live="polite"
+              className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
+                wsState === 'open'
+                  ? 'bg-red-50 text-threat-red border-threat-red/30'
+                  : wsState === 'connecting'
+                    ? 'bg-amber-50 text-threat-amber border-threat-amber/30'
+                    : 'bg-slate-100 text-slate-600 border-slate-200'
+              }`}
+            >
               <span
-                className={`w-2 h-2 rounded-full ${
+                className={`w-1.5 h-1.5 rounded-full ${
                   wsState === 'open'
-                    ? 'bg-threat-red animate-pulse'
+                    ? 'bg-threat-red animate-ping'
                     : wsState === 'connecting'
                       ? 'bg-threat-amber animate-pulse'
-                      : 'bg-stone'
+                      : 'bg-slate-400'
                 }`}
                 aria-hidden="true"
               />
               <span>
                 {wsState === 'open'
-                  ? 'LIVE WS'
+                  ? 'LIVE'
                   : wsState === 'connecting'
                     ? 'CONNECTING'
-                    : 'DISCONNECTED'}
+                    : 'OFFLINE'}
               </span>
-            </div>
+            </span>
           </div>
 
-          <div className="mt-6 space-y-2 text-xs text-stone/85 border-t border-white/10 pt-5">
-            <p className="text-white font-medium truncate" title={user?.email}>
-              {user?.email}
-            </p>
-            {fileName && (
-              <p className="truncate" title={fileName}>
-                File: {fileName}
-              </p>
-            )}
-            <p className="tabular-nums">Live events received: {liveEvents.length}</p>
-          </div>
-
-          <div className="mt-6 space-y-2">
+          {/* Center: Workspace Tabs */}
+          <div
+            role="tablist"
+            aria-label="Live monitoring sections"
+            className="order-3 lg:order-2 w-full lg:w-auto inline-flex rounded-lg bg-slate-100/90 p-1 border border-slate-200/80"
+          >
             <button
               type="button"
-              onClick={() => setShowKeyPanel((prev) => !prev)}
-              className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg bg-white/5 hover:bg-white/10 text-xs font-medium text-stone hover:text-white transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sienna"
+              role="tab"
+              aria-selected={activeView === 'monitor'}
+              onClick={() => setActiveView('monitor')}
+              className={`flex-1 lg:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                activeView === 'monitor'
+                  ? 'bg-white text-slate-900 shadow-sm border border-slate-200/80'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
             >
-              <KeyRound className="w-4 h-4 text-sienna shrink-0" aria-hidden="true" />
-              <span>{showKeyPanel ? 'Hide API Keys & Setup' : 'API Keys & Setup'}</span>
+              <Activity className="w-3.5 h-3.5 text-sienna" aria-hidden="true" />
+              <span>Live Monitor</span>
             </button>
-
             <button
               type="button"
-              disabled={isSendingIngest}
-              onClick={handleSendTestAttack}
-              className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg bg-sienna/90 hover:bg-sienna text-xs font-medium text-white transition-colors disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+              role="tab"
+              aria-selected={activeView === 'setup'}
+              onClick={() => setActiveView('setup')}
+              className={`flex-1 lg:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors ${
+                activeView === 'setup'
+                  ? 'bg-white text-slate-900 shadow-sm border border-slate-200/80'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
             >
-              <Zap className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>{isSendingIngest ? 'Sending…' : 'Send Test Live Attack'}</span>
-            </button>
-
-            {hasUploadedFile && sourceRows.length > 0 && (
-              <button
-                type="button"
-                disabled={isSendingIngest}
-                onClick={handleIngestUploadedFile}
-                className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg border border-white/20 hover:bg-white/10 text-xs font-medium text-white transition-colors disabled:opacity-60"
-              >
-                <UploadCloud className="w-4 h-4 text-sienna shrink-0" aria-hidden="true" />
-                <span>Stream Uploaded File</span>
-              </button>
-            )}
-          </div>
-        </div>
-
-        <div className="mt-8 pt-4 border-t border-white/10 space-y-2">
-          <button
-            type="button"
-            onClick={onBackToDashboard}
-            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-stone hover:text-white hover:bg-white/5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sienna"
-          >
-            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-            <span>Back to Dashboard</span>
-          </button>
-          <button
-            type="button"
-            onClick={onSignOut}
-            className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-stone/80 hover:text-white hover:bg-white/5 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-sienna"
-          >
-            <LogOut className="w-4 h-4" aria-hidden="true" />
-            <span>Sign out</span>
-          </button>
-
-          {onNavigate && (
-            <div className="pt-3 border-t border-white/10 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-stone/70">
-              <button type="button" onClick={() => onNavigate('/legal/privacy')} className="hover:text-white">
-                Privacy Policy
-              </button>
-              <button type="button" onClick={() => onNavigate('/legal/terms')} className="hover:text-white">
-                Terms
-              </button>
-              <button type="button" onClick={() => onNavigate('/legal/data-security')} className="hover:text-white">
-                Security & Trust
-              </button>
-            </div>
-          )}
-        </div>
-      </aside>
-
-      {/* Main Live Stream Dashboard content */}
-      <main className="flex-1 min-w-0 w-full px-4 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8 max-w-[1280px] mx-auto">
-        <header className="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <div className="flex flex-wrap items-center gap-3">
-<<<<<<< HEAD
-              <h1 className="font-brand text-[32px] sm:text-[38px] font-normal text-ink tracking-tight leading-none">
-                VaultGuard
-=======
-              <h1 className="font-brand text-[32px] sm:text-[36px] font-normal text-ink tracking-tight leading-none inline-flex items-center gap-3">
-                <BrandLogo className="w-9 h-9" />
-                <span>VaultGuard</span>
->>>>>>> d2f1da9b831cb16763db6f9debf113a8df7f62a4
-              </h1>
-              <span
-                role="status"
-                aria-live="polite"
-                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold tracking-wide border ${
-                  wsState === 'open'
-                    ? 'bg-threat-red/10 text-threat-red border-threat-red/30'
-                    : wsState === 'connecting'
-                      ? 'bg-threat-amber/10 text-threat-amber border-threat-amber/30'
-                      : 'bg-stone/30 text-muted border-stone'
-                }`}
-              >
-                <span
-                  className={`w-2 h-2 rounded-full ${
-                    wsState === 'open'
-                      ? 'bg-threat-red animate-ping'
-                      : wsState === 'connecting'
-                        ? 'bg-threat-amber animate-pulse'
-                        : 'bg-muted'
-                  }`}
-                  aria-hidden="true"
-                />
-                <span>
-                  {wsState === 'open'
-                    ? 'LIVE'
-                    : wsState === 'connecting'
-                      ? 'CONNECTING'
-                      : 'STOPPED'}
+              <KeyRound className="w-3.5 h-3.5 text-sienna" aria-hidden="true" />
+              <span>API Keys &amp; Setup</span>
+              {apiKeys.length > 0 && (
+                <span className="ml-0.5 px-1.5 rounded-full bg-blue-50 text-blue-600 text-[10px] font-semibold">
+                  {apiKeys.length}
                 </span>
-              </span>
-            </div>
-            <p className="mt-2 text-sm text-muted">
-              Connected to real-time WebSocket stream ({liveEvents.length} events received)
-            </p>
+              )}
+            </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          {/* Right: Live Controls + Sign Out */}
+          <div className="order-2 lg:order-3 w-full sm:w-auto flex flex-wrap items-center justify-between sm:justify-end gap-2">
             {isStreaming ? (
               <button
                 type="button"
                 onClick={() => setIsStreaming(false)}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-threat-red text-white hover:bg-threat-red/90 text-sm font-medium transition-colors shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-threat-red"
+                className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-threat-red text-threat-red bg-white hover:bg-red-50 text-xs font-medium transition-colors"
               >
-                <Square className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
-                <span>Stop streaming</span>
+                <Square className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Stop</span>
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => setIsStreaming(true)}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-sienna text-white hover:bg-sienna-hover text-sm font-medium transition-colors shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sienna"
+                className="min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-sienna text-white hover:bg-sienna-hover text-xs font-medium transition-colors shadow-sm"
               >
-                <Play className="w-4 h-4" aria-hidden="true" />
-                <span>Resume streaming</span>
+                <Play className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Start monitoring</span>
               </button>
             )}
 
             <button
               type="button"
-              onClick={onBackToDashboard}
-              className="px-4 py-2 rounded-lg border border-sienna text-sienna bg-transparent hover:bg-sienna/5 text-sm font-medium transition-colors"
+              onClick={handleSendTestAttack}
+              disabled={isSendingIngest}
+              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition-colors disabled:opacity-60"
             >
-              Exit to Dashboard
+              <Zap className="w-3.5 h-3.5 text-threat-amber" aria-hidden="true" />
+              <span>{isSendingIngest ? 'Sending…' : 'Test Attack'}</span>
+            </button>
+
+            {hasUploadedFile && sourceRows.length > 0 && (
+              <button
+                type="button"
+                onClick={handleIngestUploadedFile}
+                disabled={isSendingIngest}
+                className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition-colors disabled:opacity-60"
+              >
+                <UploadCloud className="w-3.5 h-3.5 text-sienna" aria-hidden="true" />
+                <span>Send {fileName}</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={onSignOut}
+              title={user?.email ? `Signed in as ${user.email}` : 'Sign out'}
+              className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition-colors"
+            >
+              <LogOut className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
+              <span>Sign out</span>
             </button>
           </div>
-        </header>
+        </div>
+      </header>
 
+      <main className="flex-1 min-w-0 w-full max-w-[1280px] mx-auto px-4 py-5 sm:px-6 sm:py-6 lg:px-8 lg:py-8 flex flex-col">
         {(wsError || apiError) && (
           <div
             role="alert"
-            className="mb-5 flex items-center gap-2.5 rounded-lg border border-threat-red/40 bg-threat-red/5 px-4 py-2.5 text-sm text-threat-red"
+            className="mb-5 flex items-center gap-2.5 rounded-lg border border-threat-red/40 bg-red-50 px-4 py-2.5 text-xs sm:text-sm text-threat-red"
           >
             <AlertCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>{wsError || apiError}</span>
@@ -694,30 +661,27 @@ requests.post(
         {ingestNotice && (
           <div
             role="status"
-            className="mb-5 flex items-center gap-2.5 rounded-lg border border-threat-safe/40 bg-threat-safe/10 px-4 py-2.5 text-sm text-threat-safe"
+            className="mb-5 flex items-center gap-2.5 rounded-lg border border-threat-safe/40 bg-emerald-50 px-4 py-2.5 text-xs sm:text-sm text-threat-safe"
           >
             <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>{ingestNotice}</span>
           </div>
         )}
 
-        {showKeyPanel && (
+        {activeView === 'setup' ? (
           <section
             aria-label="Compliant API key generation and live ingestion setup"
-            className="mb-6 vg-card space-y-6"
+            className="vg-card space-y-6"
           >
-            {/* Step 1 & 2: Mandatory Legal & Security Attestation before generating API key */}
             <div className="space-y-4">
               <div>
-                <h2 className="text-[15px] font-semibold text-ink">
-                  API Keys & Zero-Trust Forwarder Setup
-                </h2>
-                <p className="text-xs text-muted mt-1">
-                  Complete both legal & security attestations below before generating a forwarder API key.
+                <h1 className="text-lg font-semibold text-ink">API Keys &amp; Server Setup</h1>
+                <p className="text-xs sm:text-sm text-muted mt-1">
+                  Complete both security attestations below before generating a forwarder API key.
                 </p>
               </div>
 
-              <form onSubmit={handleCreateKey} className="space-y-3.5 rounded-lg border border-warmborder bg-canvas/50 p-4">
+              <form onSubmit={handleCreateKey} className="space-y-3.5 rounded-xl border border-warmborder bg-canvas/60 p-4 sm:p-5">
                 <div className="space-y-2.5">
                   <label className="flex items-start gap-2.5 text-xs sm:text-sm text-ink cursor-pointer">
                     <input
@@ -756,7 +720,7 @@ requests.post(
                   <button
                     type="submit"
                     disabled={!canGenerateKey}
-                    className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-sienna text-white hover:bg-sienna-hover text-sm font-medium transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
+                    className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-lg bg-sienna text-white hover:bg-sienna-hover text-sm font-medium transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
                   >
                     <Plus className="w-4 h-4" aria-hidden="true" />
                     <span>Generate API Key</span>
@@ -765,12 +729,11 @@ requests.post(
               </form>
             </div>
 
-            {/* Step 3: One-Time Key Reveal & Security Warning */}
             {newlyCreatedKey?.api_key && (
               <div
                 role="region"
                 aria-label="One-time API key reveal"
-                className="rounded-lg border-2 border-sienna bg-sienna-light/60 p-4 space-y-3"
+                className="rounded-xl border-2 border-sienna bg-sienna-light/60 p-4 space-y-3"
               >
                 <div className="flex items-start gap-2.5">
                   <ShieldCheck className="w-5 h-5 text-sienna shrink-0 mt-0.5" aria-hidden="true" />
@@ -824,14 +787,13 @@ requests.post(
               </div>
             )}
 
-            {/* Step 4: Safe Integration Box + Whitelisted Schema + Red Warning */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-4 border-t border-warmborder">
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">
-                    Safe Integration Snippet
-                  </h3>
-                  <div className="flex items-center gap-1">
+              <div className="space-y-3 min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
+                    Integration Snippet
+                  </h2>
+                  <div className="flex flex-wrap items-center gap-1">
                     {[
                       { id: 'curl', label: 'cURL' },
                       { id: 'node', label: 'Node' },
@@ -842,7 +804,7 @@ requests.post(
                         key={tab.id}
                         type="button"
                         onClick={() => setSnippetTab(tab.id)}
-                        className={`px-2 py-1 rounded text-[11px] font-medium transition-colors ${
+                        className={`px-2.5 py-1 rounded text-[11px] font-medium transition-colors ${
                           snippetTab === tab.id
                             ? 'bg-sienna text-white'
                             : 'bg-canvas text-muted hover:text-ink'
@@ -868,7 +830,7 @@ requests.post(
                   </button>
                 </div>
 
-                <div className="flex gap-2">
+                <div className="flex flex-col sm:flex-row gap-2">
                   <input
                     id="active-x-api-key"
                     type="text"
@@ -876,28 +838,28 @@ requests.post(
                     onChange={(e) => setActiveApiKey(e.target.value)}
                     placeholder="Paste X-API-Key to test POST /ingest"
                     aria-label="Active X-API-Key"
-                    className="flex-1 px-3 py-1.5 rounded-lg border border-stone bg-canvas/40 font-mono text-xs text-ink focus:outline-none focus:border-sienna"
+                    className="flex-1 min-h-[40px] px-3 py-2 rounded-lg border border-slate-300 bg-white font-mono text-xs text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
                   />
                   <button
                     type="button"
                     disabled={isSendingIngest}
                     onClick={handleSendTestAttack}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sidebar text-white hover:bg-ink text-xs font-medium shrink-0 disabled:opacity-60"
+                    className="min-h-[40px] inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 text-xs font-medium shrink-0 disabled:opacity-60 transition-colors shadow-sm"
                   >
                     <Send className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Test /ingest</span>
+                    <span>{isSendingIngest ? 'Sending…' : 'Test /ingest'}</span>
                   </button>
                 </div>
               </div>
 
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-muted">
+              <div className="space-y-3 min-w-0">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
                     Allowed Fields Only
-                  </h3>
+                  </h2>
                   <span className="text-[11px] text-threat-red font-semibold flex items-center gap-1">
-                    <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
-                    Never include passwords or auth tokens.
+                    <ShieldAlert className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>Never send passwords or auth tokens</span>
                   </span>
                 </div>
 
@@ -913,8 +875,8 @@ requests.post(
                     <tbody className="divide-y divide-warmborder">
                       {ALLOWED_FIELDS.map((item) => (
                         <tr key={item.field}>
-                          <td className="px-3 py-1.5 font-mono text-ink">{item.field}</td>
-                          <td className="px-3 py-1.5 font-mono text-muted">{item.type}</td>
+                          <td className="px-3 py-1.5 font-mono text-ink whitespace-nowrap">{item.field}</td>
+                          <td className="px-3 py-1.5 font-mono text-muted whitespace-nowrap">{item.type}</td>
                           <td className="px-3 py-1.5 text-muted">{item.note}</td>
                         </tr>
                       ))}
@@ -924,11 +886,10 @@ requests.post(
               </div>
             </div>
 
-            {/* Step 5: Key Management & Emergency Revoke */}
             <div className="pt-4 border-t border-warmborder">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-muted mb-2.5">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-muted mb-2.5">
                 Active API Keys ({apiKeys.length})
-              </h3>
+              </h2>
               {keysLoading ? (
                 <p className="text-xs text-muted">Loading API keys…</p>
               ) : apiKeys.length === 0 ? (
@@ -954,7 +915,7 @@ requests.post(
                       <button
                         type="button"
                         onClick={() => setRevokeTarget(k)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-threat-red/30 text-threat-red hover:bg-threat-red/5 font-medium"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-threat-red/30 text-threat-red hover:bg-red-50 font-medium"
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Revoke Key</span>
@@ -965,118 +926,209 @@ requests.post(
               )}
             </div>
           </section>
+        ) : (
+          <>
+            {/* Compact Live Telemetry Summary Strip */}
+            <div className="mb-5 grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="rounded-xl border border-warmborder bg-white px-4 py-3">
+                <p className="text-[11px] uppercase tracking-wider text-muted">Stream Status</p>
+                <p className="mt-1 text-sm font-semibold text-ink">
+                  {wsState === 'open' ? 'Connected (Live)' : wsState === 'connecting' ? 'Connecting…' : 'Paused'}
+                </p>
+              </div>
+              <div className="rounded-xl border border-warmborder bg-white px-4 py-3">
+                <p className="text-[11px] uppercase tracking-wider text-muted">Events Received</p>
+                <p className="mt-1 text-sm font-semibold text-ink tabular-nums">{liveEvents.length}</p>
+              </div>
+              <div className="rounded-xl border border-warmborder bg-white px-4 py-3">
+                <p className="text-[11px] uppercase tracking-wider text-muted">Live Alerts</p>
+                <p className="mt-1 text-sm font-semibold text-threat-red tabular-nums">{liveAlerts.length}</p>
+              </div>
+              <div className="rounded-xl border border-warmborder bg-white px-4 py-3">
+                <p className="text-[11px] uppercase tracking-wider text-muted">Active API Keys</p>
+                <p className="mt-1 text-sm font-semibold text-ink tabular-nums">{apiKeys.length}</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[2fr_3fr] vg-grid-gap mb-5 sm:mb-6 items-stretch">
+              <div className="flex">
+                <div className="w-full flex flex-col">
+                  <ThreatScoreCard
+                    score={displayScore}
+                    riskLabel={displayRiskMeta.riskLabel}
+                    riskSeverity={displayRiskMeta.riskSeverity}
+                    breakdownText={
+                      liveEvents.length > 0
+                        ? localAnalysis.breakdownText
+                        : 'Click Start live monitoring or send events to /ingest'
+                    }
+                  />
+                </div>
+              </div>
+              <div className="flex">
+                <div className="w-full flex flex-col">
+                  <VaultMapCard nodes={displayVaultMap} />
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-[13fr_7fr] vg-grid-gap mb-5 sm:mb-6 items-stretch">
+              <div className="flex">
+                <div className="w-full flex flex-col">
+                  <AttackTimeline events={displayTimeline} />
+                </div>
+              </div>
+              <div className="flex">
+                <div className="w-full flex flex-col">
+                  <SuspiciousIPCard
+                    suspiciousIPs={localAnalysis.suspiciousIPs}
+                    primaryIP={localAnalysis.primarySuspiciousIP}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <section aria-labelledby="live-feed-heading" className="vg-card">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <h2 id="live-feed-heading" className="text-[15px] font-semibold text-ink">
+                  Incoming log stream
+                </h2>
+                <span className="text-xs text-muted tabular-nums">
+                  {orderedFeed.length > 0
+                    ? `Showing ${liveStartIdx + 1}–${Math.min(liveStartIdx + LIVE_ROWS_PER_PAGE, orderedFeed.length)} of ${orderedFeed.length}`
+                    : 'Idle — monitoring is paused'}
+                </span>
+              </div>
+
+              {orderedFeed.length === 0 ? (
+                <p className="py-5 text-sm text-muted">
+                  No live events received yet. Click <strong className="font-medium text-ink">Start monitoring</strong> above, or switch to{' '}
+                  <button
+                    type="button"
+                    onClick={() => setActiveView('setup')}
+                    className="text-sienna font-medium hover:underline"
+                  >
+                    API Keys &amp; Setup
+                  </button>{' '}
+                  to generate a key and forward events.
+                </p>
+              ) : (
+                <>
+                  <div className="overflow-x-auto border border-warmborder rounded-lg">
+                    <table className="w-full text-left border-collapse text-xs sm:text-sm">
+                      <thead className="bg-canvas border-b border-warmborder text-[11px] uppercase tracking-wider text-muted">
+                        <tr>
+                          <th className="py-2.5 px-3 font-medium">Time</th>
+                          <th className="py-2.5 px-3 font-medium">Source IP</th>
+                          <th className="py-2.5 px-3 font-medium">User</th>
+                          <th className="py-2.5 px-3 font-medium">Action</th>
+                          <th className="py-2.5 px-3 font-medium">Target</th>
+                          <th className="py-2.5 px-3 font-medium">Status</th>
+                          <th className="py-2.5 px-3 font-medium text-right">Bytes</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-warmborder">
+                        {recentFeed.map((row) => (
+                          <tr key={row.id} className="hover:bg-canvas/70 transition-colors">
+                            <td className="py-2.5 px-3 font-mono text-xs text-ink tabular-nums whitespace-nowrap">
+                              {row.displayTime}
+                            </td>
+                            <td className="py-2.5 px-3 font-mono text-xs text-ink tabular-nums whitespace-nowrap">
+                              {row.ip}
+                            </td>
+                            <td className="py-2.5 px-3 text-ink whitespace-nowrap">{row.user}</td>
+                            <td className="py-2.5 px-3 text-ink whitespace-nowrap">{row.action}</td>
+                            <td className="py-2.5 px-3 text-muted whitespace-nowrap">{row.vaultNode || row.resource}</td>
+                            <td className="py-2.5 px-3 whitespace-nowrap">
+                              <span
+                                className={`inline-block px-2 py-0.5 rounded text-xs font-medium ${
+                                  row.stage === 'breach' || row.stage === 'loot' || row.status === 'failed'
+                                    ? 'bg-red-50 text-threat-red'
+                                    : row.stage === 'recon' || row.status === 'suspicious'
+                                      ? 'bg-amber-50 text-threat-amber'
+                                      : 'bg-emerald-50 text-threat-safe'
+                                }`}
+                              >
+                                {row.status}
+                              </span>
+                            </td>
+                            <td className="py-2.5 px-3 text-right font-mono text-xs text-muted tabular-nums whitespace-nowrap">
+                              {row.bytes_out > 0 ? formatBytesHuman(row.bytes_out) : '—'}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {liveTotalPages > 1 && (
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="text-muted tabular-nums">
+                        Page {safeLivePage} of {liveTotalPages}
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          disabled={safeLivePage <= 1}
+                          onClick={() => setLivePage((p) => Math.max(1, p - 1))}
+                          className="min-h-[36px] px-3 py-1.5 rounded-lg border border-stone bg-white hover:bg-canvas font-medium text-ink disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
+                        >
+                          Previous
+                        </button>
+                        <button
+                          type="button"
+                          disabled={safeLivePage >= liveTotalPages}
+                          onClick={() => setLivePage((p) => Math.min(liveTotalPages, p + 1))}
+                          className="min-h-[36px] px-3 py-1.5 rounded-lg border border-stone bg-white hover:bg-canvas font-medium text-ink disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
+                        >
+                          Next
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+            </section>
+          </>
         )}
 
-        {/* Live updating core cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[2fr_3fr] vg-grid-gap mb-5 sm:mb-6 items-stretch">
-          <div className="flex">
-            <div className="w-full flex flex-col">
-              <ThreatScoreCard
-                score={displayScore}
-                riskLabel={displayRiskMeta.riskLabel}
-                riskSeverity={displayRiskMeta.riskSeverity}
-                breakdownText={
-                  liveEvents.length > 0
-                    ? localAnalysis.breakdownText
-                    : 'Waiting for incoming WebSocket events or test attack'
-                }
-              />
+        {onNavigate && (
+          <footer className="mt-auto pt-8 pb-2 border-t border-warmborder flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted">
+            <span>VaultGuard Live Monitoring</span>
+            <div className="flex flex-wrap items-center gap-4">
+              <a
+                href="/legal/privacy"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate('/legal/privacy');
+                }}
+                className="hover:text-ink"
+              >
+                Privacy Policy
+              </a>
+              <a
+                href="/legal/terms"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate('/legal/terms');
+                }}
+                className="hover:text-ink"
+              >
+                Terms of Service
+              </a>
+              <a
+                href="/legal/data-security"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate('/legal/data-security');
+                }}
+                className="hover:text-ink"
+              >
+                Security &amp; Trust
+              </a>
             </div>
-          </div>
-          <div className="flex">
-            <div className="w-full flex flex-col">
-              <VaultMapCard nodes={displayVaultMap} />
-            </div>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-[13fr_7fr] vg-grid-gap mb-5 sm:mb-6 items-stretch">
-          <div className="flex">
-            <div className="w-full flex flex-col">
-              <AttackTimeline events={displayTimeline} />
-            </div>
-          </div>
-          <div className="flex">
-            <div className="w-full flex flex-col">
-              <SuspiciousIPCard
-                suspiciousIPs={localAnalysis.suspiciousIPs}
-                primaryIP={localAnalysis.primarySuspiciousIP}
-                blockedIPs={blockedIPs}
-                onToggleBlockIP={onToggleBlockIP}
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* Live incoming log rows stream */}
-        <section
-          aria-labelledby="live-feed-heading"
-          className="vg-card"
-        >
-          <div className="flex items-center justify-between gap-2 mb-4">
-            <h2 id="live-feed-heading" className="text-[15px] font-semibold text-ink">
-              Incoming log stream
-            </h2>
-            <span className="text-xs text-muted tabular-nums">
-              {recentFeed.length > 0 ? `Showing latest ${recentFeed.length} events` : 'Listening for events…'}
-            </span>
-          </div>
-
-          {recentFeed.length === 0 ? (
-            <p className="py-6 text-sm text-muted">
-              No live events received yet. Complete the attestations above to generate an API key and
-              click <strong className="font-medium text-ink">Send Test Live Attack</strong> or forward logs to{' '}
-              <code className="font-mono text-xs text-ink">POST /ingest</code>.
-            </p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-sm">
-                <thead>
-                  <tr className="border-b border-warmborder text-xs uppercase tracking-wider text-muted">
-                    <th className="py-2.5 pr-4 font-medium">Time</th>
-                    <th className="py-2.5 pr-4 font-medium">Source IP</th>
-                    <th className="py-2.5 pr-4 font-medium">User</th>
-                    <th className="py-2.5 pr-4 font-medium">Action</th>
-                    <th className="py-2.5 pr-4 font-medium">Target</th>
-                    <th className="py-2.5 pr-4 font-medium">Status</th>
-                    <th className="py-2.5 font-medium text-right">Bytes</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-warmborder">
-                  {recentFeed.map((row) => (
-                    <tr key={row.id} className="hover:bg-canvas/70 transition-colors">
-                      <td className="py-2.5 pr-4 font-mono text-xs text-ink tabular-nums">
-                        {row.displayTime}
-                      </td>
-                      <td className="py-2.5 pr-4 font-mono text-xs text-ink tabular-nums">
-                        {row.ip}
-                      </td>
-                      <td className="py-2.5 pr-4 text-ink">{row.user}</td>
-                      <td className="py-2.5 pr-4 text-ink">{row.action}</td>
-                      <td className="py-2.5 pr-4 text-muted">{row.vaultNode || row.resource}</td>
-                      <td className="py-2.5 pr-4">
-                        <span
-                          className={`inline-block px-2 py-0.5 rounded text-xs font-medium ${
-                            row.stage === 'breach' || row.stage === 'loot' || row.status === 'failed'
-                              ? 'bg-threat-red/10 text-threat-red'
-                              : row.stage === 'recon' || row.status === 'suspicious'
-                                ? 'bg-threat-amber/10 text-threat-amber'
-                                : 'bg-threat-safe/10 text-threat-safe'
-                          }`}
-                        >
-                          {row.status}
-                        </span>
-                      </td>
-                      <td className="py-2.5 text-right font-mono text-xs text-muted tabular-nums">
-                        {row.bytes_out > 0 ? formatBytesHuman(row.bytes_out) : '—'}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
+          </footer>
+        )}
       </main>
 
       {/* Emergency Revoke Confirmation Modal */}
