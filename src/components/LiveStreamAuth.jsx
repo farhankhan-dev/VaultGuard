@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Eye, EyeOff, ArrowLeft, Shield, Mail, AlertCircle } from 'lucide-react';
+import BrandLogo from './BrandLogo';
 
 const GMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@(gmail\.com|googlemail\.com)$/i;
 
@@ -62,8 +63,9 @@ export default function LiveStreamAuth({ fileName, onAuthenticated, onBackToDash
         <div>
           <div className="flex items-center justify-between md:block">
             <div>
-              <span className="font-brand text-2xl sm:text-3xl tracking-tight text-white">
-                VaultGuard
+              <span className="font-brand text-2xl sm:text-3xl tracking-tight text-white inline-flex items-center gap-2.5">
+                <BrandLogo className="w-8 h-8" />
+                <span>VaultGuard</span>
               </span>
               <p className="mt-1.5 text-xs uppercase tracking-[0.14em] text-stone/80">
                 Live Stream Gateway

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Home, BarChart2, AlignJustify, FileText, Settings, Menu, X } from 'lucide-react';
+import BrandLogo from './BrandLogo';
 
 const NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: Home },
@@ -21,7 +22,10 @@ export default function Sidebar({ activeTab, onSelectTab }) {
     <>
       {/* Mobile / Tablet top bar */}
       <div className="md:hidden bg-sidebar text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 border-b border-white/10">
-        <span className="font-brand text-2xl tracking-tight text-white">VaultGuard</span>
+        <span className="font-brand text-2xl tracking-tight text-white inline-flex items-center gap-2.5">
+          <BrandLogo className="w-7 h-7" />
+          <span>VaultGuard</span>
+        </span>
         <button
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
@@ -73,8 +77,9 @@ export default function Sidebar({ activeTab, onSelectTab }) {
         className="hidden md:flex md:flex-col md:w-56 lg:w-60 shrink-0 bg-sidebar text-white min-h-screen sticky top-0 h-screen select-none"
       >
         <div className="px-6 pt-6 pb-5 border-b border-white/10">
-          <span className="font-brand text-[26px] tracking-tight text-white leading-none block">
-            VaultGuard
+          <span className="font-brand text-[26px] tracking-tight text-white leading-none flex items-center gap-2.5">
+            <BrandLogo className="w-8 h-8" />
+            <span>VaultGuard</span>
           </span>
         </div>
         <nav className="pt-4 flex-1" aria-label="Primary sections">

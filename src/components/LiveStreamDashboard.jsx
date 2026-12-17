@@ -11,6 +11,7 @@ import {
   LogOut,
 } from 'lucide-react';
 import ThreatScoreCard from './ThreatScoreCard';
+import BrandLogo from './BrandLogo';
 import VaultMapCard from './VaultMapCard';
 import AttackTimeline from './AttackTimeline';
 import SuspiciousIPCard from './SuspiciousIPCard';
@@ -167,7 +168,10 @@ export default function LiveStreamDashboard({
       <aside className="bg-sidebar text-white md:w-60 shrink-0 px-5 py-6 flex flex-col justify-between">
         <div>
           <div className="flex items-center justify-between md:block">
-            <span className="font-brand text-2xl tracking-tight text-white">VaultGuard</span>
+            <span className="font-brand text-2xl tracking-tight text-white inline-flex items-center gap-2.5">
+              <BrandLogo className="w-7 h-7" />
+              <span>VaultGuard</span>
+            </span>
             <div className="md:mt-3 inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/10 text-xs font-medium">
               <span
                 className={`w-2 h-2 rounded-full ${
@@ -237,8 +241,9 @@ export default function LiveStreamDashboard({
         <header className="mb-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="font-brand text-[32px] sm:text-[36px] font-normal text-ink tracking-tight leading-none">
-                VaultGuard
+              <h1 className="font-brand text-[32px] sm:text-[36px] font-normal text-ink tracking-tight leading-none inline-flex items-center gap-3">
+                <BrandLogo className="w-9 h-9" />
+                <span>VaultGuard</span>
               </h1>
               <span
                 role="status"

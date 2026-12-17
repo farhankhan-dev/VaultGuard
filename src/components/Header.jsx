@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { AlertCircle, X } from 'lucide-react';
+import BrandLogo from './BrandLogo';
 
 export default function Header({
   subtitle,
@@ -28,8 +29,9 @@ export default function Header({
     <header className="mb-7">
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
         <div>
-          <h1 className="font-brand text-[34px] sm:text-[40px] font-normal text-ink tracking-tight leading-none">
-            VaultGuard
+          <h1 className="font-brand text-[34px] sm:text-[40px] font-normal text-ink tracking-tight leading-none inline-flex items-center gap-3">
+            <BrandLogo className="w-9 h-9 sm:w-10 sm:h-10" />
+            <span>VaultGuard</span>
           </h1>
           {subtitle && <p className="mt-2.5 text-sm text-muted">{subtitle}</p>}
         </div>
