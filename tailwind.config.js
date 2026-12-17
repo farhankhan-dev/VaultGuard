@@ -4,22 +4,32 @@ export default {
   theme: {
     extend: {
       colors: {
-        navy: '#0B0D12',
-        offwhite: '#E8E6E1',
-        gold: '#E0A93B',
-      },
-      fontFamily: {
-        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
-        mono: ['"JetBrains Mono"', 'monospace'],
-      },
-      keyframes: {
-        fadeIn: {
-          '0%': { opacity: '0', transform: 'translateY(6px)' },
-          '100%': { opacity: '1', transform: 'translateY(0)' },
+        canvas: '#FAF9F6',
+        sidebar: '#1E1F22',
+        ink: '#1A1A1A',
+        sienna: {
+          DEFAULT: '#B5542D',
+          hover: '#9E4623',
+          light: '#F6EAE4',
+        },
+        stone: '#D6CFC7',
+        warmborder: '#E5E0D8',
+        muted: '#6B6B6B',
+        threat: {
+          red: '#C83E3E',
+          amber: '#B8860B',
+          safe: '#2E7D5B',
         },
       },
-      animation: {
-        'fade-in': 'fadeIn 1.2s ease-out forwards',
+      fontFamily: {
+        brand: ['"DM Serif Display"', 'Georgia', 'serif'],
+        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+      },
+      boxShadow: {
+        card: '0 1px 3px rgba(26, 26, 26, 0.04), 0 4px 12px rgba(26, 26, 26, 0.03)',
+        modal: '0 20px 45px rgba(26, 26, 26, 0.18), 0 4px 12px rgba(26, 26, 26, 0.08)',
       },
     },
   },
