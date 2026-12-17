@@ -21,18 +21,22 @@ export default function ThreatScoreCard({
   return (
     <section
       aria-labelledby="threat-score-heading"
-      className="bg-white rounded-[12px] border border-warmborder shadow-card p-6 flex flex-col items-center justify-between"
+      className="vg-card flex flex-col items-center justify-between flex-1"
     >
       <h2 id="threat-score-heading" className="text-[15px] font-semibold text-ink">
         Threat score
       </h2>
 
       <div
-        className="relative my-5 flex items-center justify-center"
+        className="relative my-5 flex items-center justify-center shrink-0"
+        style={{
+          width: 'clamp(150px, 28vw, 184px)',
+          height: 'clamp(150px, 28vw, 184px)',
+        }}
         role="img"
         aria-label={`Threat score ${clamped} out of 100, ${riskLabel}`}
       >
-        <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90">
+        <svg viewBox={`0 0 ${size} ${size}`} className="w-full h-full -rotate-90">
           <circle
             cx={size / 2}
             cy={size / 2}
@@ -55,17 +59,20 @@ export default function ThreatScoreCard({
           />
         </svg>
 
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
-          <span className="font-serif-lining text-[44px] leading-none font-medium text-ink">
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-3">
+          <span
+            className="font-serif-lining leading-none font-medium text-ink"
+            style={{ fontSize: 'clamp(36px, 6vw, 52px)' }}
+          >
             {clamped}
           </span>
-          <span className={`mt-1.5 text-[13px] font-medium ${palette.textClass}`}>
+          <span className={`mt-1.5 text-xs sm:text-[13px] font-medium ${palette.textClass}`}>
             {riskLabel}
           </span>
         </div>
       </div>
 
-      <p className="text-[13px] text-muted text-center leading-relaxed max-w-[270px]">
+      <p className="text-[13px] text-muted text-center leading-relaxed max-w-[280px] break-words">
         {breakdownText}
       </p>
     </section>

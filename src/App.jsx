@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import Sidebar from './components/Sidebar';
+import LandingPage from './components/LandingPage';
 import Header from './components/Header';
 import ThreatScoreCard from './components/ThreatScoreCard';
 import VaultMapCard from './components/VaultMapCard';
@@ -12,10 +13,12 @@ import AnalyticsView from './components/AnalyticsView';
 import LogsView from './components/LogsView';
 import ReportsView from './components/ReportsView';
 import SettingsView from './components/SettingsView';
+import { LegalPage } from './components/LegalPages';
 import { validateLogFile } from './utils/logParser';
 import { analyzeLogs } from './utils/threatDetector';
 import { analyzeTextInWorker } from './utils/workerRunner';
 import { getSampleLogRows, get500RowSampleLogs } from './utils/sampleLogs';
+import { getStoredAuth, setStoredAuth } from './utils/apiClient';
 
 const DEFAULT_THRESHOLDS = {
   bruteForceThreshold: 10,
@@ -25,9 +28,18 @@ const DEFAULT_THRESHOLDS = {
   oddHourEnd: 5,
 };
 
+function resolveRoute(pathname) {
+  if (pathname === '/live-stream') return '/live-stream';
+  if (pathname === '/dashboard') return '/dashboard';
+  if (pathname === '/legal/privacy') return '/legal/privacy';
+  if (pathname === '/legal/terms') return '/legal/terms';
+  if (pathname === '/legal/data-security') return '/legal/data-security';
+  return '/';
+}
+
 function getInitialRoute() {
   if (typeof window === 'undefined') return '/';
-  return window.location.pathname === '/live-stream' ? '/live-stream' : '/';
+  return resolveRoute(window.location.pathname);
 }
 
 export default function App() {
@@ -44,13 +56,18 @@ export default function App() {
   const [pendingUpload, setPendingUpload] = useState(null); // { file, fileName, format }
   const [isParsing, setIsParsing] = useState(false);
 
-  // /live-stream state
-  const [liveAuthUser, setLiveAuthUser] = useState(null);
-  const [liveStreamSource, setLiveStreamSource] = useState(null); // { rows, fileName }
+  // /live-stream & backend JWT auth state
+  const [liveAuthUser, setLiveAuthUser] = useState(() => getStoredAuth());
+  const [liveStreamSource, setLiveStreamSource] = useState(null); // { rows, fileName, isUpload }
+
+  const handleSetAuthUser = (nextUser) => {
+    setLiveAuthUser(nextUser);
+    setStoredAuth(nextUser);
+  };
 
   useEffect(() => {
     const onPopState = () => {
-      setRoute(window.location.pathname === '/live-stream' ? '/live-stream' : '/');
+      setRoute(resolveRoute(window.location.pathname));
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -61,6 +78,9 @@ export default function App() {
       window.history.pushState({}, '', targetPath);
     }
     setRoute(targetPath);
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
   };
 
   const analysis = useMemo(() => {
@@ -119,6 +139,7 @@ export default function App() {
       setSubtitle(`Showing ${current.fileName}`);
       setSelectedVaultNode(null);
       setActiveTab('dashboard');
+      navigateTo('/dashboard');
     } catch (err) {
       setUploadError(err instanceof Error ? err.message : 'Unable to parse the selected file.');
     } finally {
@@ -134,7 +155,7 @@ export default function App() {
     setIsParsing(true);
     try {
       const { rows } = await parsePendingFile(current);
-      setLiveStreamSource({ rows, fileName: current.fileName });
+      setLiveStreamSource({ rows, fileName: current.fileName, isUpload: true });
       navigateTo('/live-stream');
     } catch (err) {
       setUploadError(err instanceof Error ? err.message : 'Unable to parse the selected file.');
@@ -150,17 +171,23 @@ export default function App() {
     );
   };
 
+  // Legal routes (/legal/privacy, /legal/terms, /legal/data-security)
+  if (route.startsWith('/legal/')) {
+    const docKey = route.replace('/legal/', '');
+    return <LegalPage docKey={docKey} onNavigate={navigateTo} />;
+  }
+
   // Dedicated full-screen /live-stream route
   if (route === '/live-stream') {
-    const streamRows = liveStreamSource?.rows || logRows;
-    const streamFileName = liveStreamSource?.fileName || 'sample-log.json';
+    const streamRows = liveStreamSource?.rows || [];
+    const streamFileName = liveStreamSource?.fileName || '';
 
     if (!liveAuthUser) {
       return (
         <LiveStreamAuth
           fileName={liveStreamSource?.fileName}
-          onAuthenticated={(authInfo) => setLiveAuthUser(authInfo)}
-          onBackToDashboard={() => navigateTo('/')}
+          onAuthenticated={(authInfo) => handleSetAuthUser(authInfo)}
+          onNavigate={navigateTo}
         />
       );
     }
@@ -169,60 +196,98 @@ export default function App() {
       <LiveStreamDashboard
         sourceRows={streamRows}
         fileName={streamFileName}
+        hasUploadedFile={Boolean(liveStreamSource?.isUpload)}
         user={liveAuthUser}
         thresholds={thresholds}
         blockedIPs={blockedIPs}
         onToggleBlockIP={handleToggleBlockIP}
-        onBackToDashboard={() => navigateTo('/')}
-        onSignOut={() => setLiveAuthUser(null)}
-        onCompleteStaticSync={(rows, fileName) => {
-          setLogRows(rows);
-          setSubtitle(`Showing ${fileName}`);
-        }}
+        onBackToDashboard={() => navigateTo('/dashboard')}
+        onSignOut={() => handleSetAuthUser(null)}
+        onNavigate={navigateTo}
       />
     );
   }
 
+  // Landing Page at root route "/"
+  if (route === '/') {
+    return (
+      <>
+        <LandingPage
+          onLiveStreaming={() => navigateTo('/live-stream')}
+          onFileSelected={handleFileSelected}
+          onNavigate={navigateTo}
+          uploadError={uploadError}
+          onDismissError={() => setUploadError('')}
+          isParsing={isParsing}
+        />
+        <UploadModal
+          isOpen={Boolean(pendingUpload)}
+          fileName={pendingUpload?.fileName}
+          onConfirmYes={handleConfirmYesLiveStream}
+          onConfirmNo={handleConfirmNoLiveStream}
+          onClose={() => setPendingUpload(null)}
+        />
+      </>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-canvas text-ink flex flex-col md:flex-row">
+    <div className="min-h-screen bg-canvas text-ink flex flex-col lg:flex-row">
       <Sidebar activeTab={activeTab} onSelectTab={setActiveTab} />
 
-      <main className="flex-1 min-w-0 px-5 py-7 sm:px-8 sm:py-8 lg:px-11 lg:py-9 max-w-[1320px]">
+      <main className="flex-1 min-w-0 w-full px-4 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8 max-w-[1280px] mx-auto flex flex-col">
         <Header
           subtitle={isParsing ? `Analyzing file…` : subtitle}
           onTrySample={handleTrySample}
           onFileSelected={handleFileSelected}
+          onNavigate={navigateTo}
           uploadError={uploadError}
           onDismissError={() => setUploadError('')}
         />
 
         {activeTab === 'dashboard' && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-[2fr_3fr] gap-6">
-              <ThreatScoreCard
-                score={analysis.threatScore}
-                riskLabel={analysis.riskLabel}
-                riskSeverity={analysis.riskSeverity}
-                breakdownText={analysis.breakdownText}
-              />
-              <VaultMapCard
-                nodes={analysis.vaultMap}
-                selectedNode={selectedVaultNode}
-                onSelectNode={setSelectedVaultNode}
-              />
+          <div className="vg-section-stack">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[2fr_3fr] vg-grid-gap items-stretch">
+              <div className="flex">
+                <div className="w-full flex flex-col">
+                  <ThreatScoreCard
+                    score={analysis.threatScore}
+                    riskLabel={analysis.riskLabel}
+                    riskSeverity={analysis.riskSeverity}
+                    breakdownText={analysis.breakdownText}
+                  />
+                </div>
+              </div>
+              <div className="flex">
+                <div className="w-full flex flex-col">
+                  <VaultMapCard
+                    nodes={analysis.vaultMap}
+                    selectedNode={selectedVaultNode}
+                    onSelectNode={setSelectedVaultNode}
+                  />
+                </div>
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-[2fr_1fr] gap-6">
-              <AttackTimeline
-                events={filteredTimeline}
-                filterLabel={selectedVaultNode}
-              />
-              <SuspiciousIPCard
-                suspiciousIPs={analysis.suspiciousIPs}
-                primaryIP={analysis.primarySuspiciousIP}
-                blockedIPs={blockedIPs}
-                onToggleBlockIP={handleToggleBlockIP}
-              />
+            <div className="grid grid-cols-1 lg:grid-cols-[13fr_7fr] vg-grid-gap items-stretch">
+              <div className="flex">
+                <div className="w-full flex flex-col">
+                  <AttackTimeline
+                    events={filteredTimeline}
+                    filterLabel={selectedVaultNode}
+                  />
+                </div>
+              </div>
+              <div className="flex">
+                <div className="w-full flex flex-col">
+                  <SuspiciousIPCard
+                    suspiciousIPs={analysis.suspiciousIPs}
+                    primaryIP={analysis.primarySuspiciousIP}
+                    blockedIPs={blockedIPs}
+                    onToggleBlockIP={handleToggleBlockIP}
+                  />
+                </div>
+              </div>
             </div>
           </div>
         )}
@@ -247,6 +312,9 @@ export default function App() {
             analysis={analysis}
             sourceLabel={subtitle ? subtitle.replace(/^Showing\s+/i, '') : 'sample-log'}
             blockedIPs={blockedIPs}
+            authUser={liveAuthUser}
+            onSignOut={() => handleSetAuthUser(null)}
+            onOpenAuth={() => navigateTo('/live-stream')}
           />
         )}
 
@@ -255,15 +323,35 @@ export default function App() {
             thresholds={thresholds}
             onUpdateThresholds={setThresholds}
             onResetThresholds={() => setThresholds(DEFAULT_THRESHOLDS)}
+            onNavigate={navigateTo}
             onOpenLiveStream={() => {
               setLiveStreamSource({
                 rows: logRows,
                 fileName: subtitle ? subtitle.replace(/^Showing\s+/i, '') : 'sample-log',
+                isUpload: false,
               });
               navigateTo('/live-stream');
             }}
           />
         )}
+
+        <footer className="mt-auto pt-8 pb-2 border-t border-warmborder flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted no-print">
+          <span>VaultGuard Digital Forensics</span>
+          <div className="flex flex-wrap items-center gap-4">
+            <button type="button" onClick={() => navigateTo('/')} className="hover:text-ink">
+              Home
+            </button>
+            <button type="button" onClick={() => navigateTo('/legal/privacy')} className="hover:text-ink">
+              Privacy Policy
+            </button>
+            <button type="button" onClick={() => navigateTo('/legal/terms')} className="hover:text-ink">
+              Terms of Service
+            </button>
+            <button type="button" onClick={() => navigateTo('/legal/data-security')} className="hover:text-ink">
+              Security & Trust
+            </button>
+          </div>
+        </footer>
       </main>
 
       <UploadModal

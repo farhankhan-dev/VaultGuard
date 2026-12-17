@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Home, BarChart2, AlignJustify, FileText, Settings, Menu, X } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -10,38 +10,79 @@ const NAV_ITEMS = [
 ];
 
 export default function Sidebar({ activeTab, onSelectTab }) {
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    if (!drawerOpen) return undefined;
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setDrawerOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [drawerOpen]);
 
   const handleSelect = (id) => {
     onSelectTab(id);
-    setMobileOpen(false);
+    setDrawerOpen(false);
   };
 
   return (
     <>
-      {/* Mobile / Tablet top bar */}
-      <div className="md:hidden bg-sidebar text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 border-b border-white/10">
+      {/* Mobile & Tablet (<1024px) top bar */}
+      <div className="lg:hidden bg-sidebar text-white px-4 py-2.5 flex items-center justify-between sticky top-0 z-30 border-b border-white/10">
         <span className="font-brand text-2xl tracking-tight text-white">VaultGuard</span>
         <button
           type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          aria-expanded={mobileOpen}
-          aria-controls="mobile-sidebar-nav"
-          aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          className="p-2 rounded-md text-stone hover:text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sienna"
+          onClick={() => setDrawerOpen((prev) => !prev)}
+          aria-expanded={drawerOpen}
+          aria-controls="mobile-sidebar-drawer"
+          aria-label={drawerOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-lg text-stone hover:text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sienna"
         >
-          {mobileOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
+          {drawerOpen ? (
+            <X className="w-5 h-5" aria-hidden="true" />
+          ) : (
+            <Menu className="w-5 h-5" aria-hidden="true" />
+          )}
         </button>
       </div>
 
-      {/* Mobile collapsible drawer */}
-      {mobileOpen && (
-        <nav
-          id="mobile-sidebar-nav"
-          aria-label="Mobile navigation"
-          className="md:hidden bg-sidebar text-white border-b border-white/10 py-2 sticky top-[53px] z-20"
-        >
-          <ul className="space-y-0.5">
+      {/* Off-canvas dark backdrop overlay (<1024px) */}
+      <div
+        aria-hidden="true"
+        onClick={() => setDrawerOpen(false)}
+        className={`lg:hidden fixed inset-0 z-40 bg-black/55 backdrop-blur-[1px] transition-opacity duration-200 ${
+          drawerOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
+      />
+
+      {/* Off-canvas slide-in drawer (<1024px) */}
+      <aside
+        id="mobile-sidebar-drawer"
+        aria-label="Mobile navigation"
+        aria-hidden={!drawerOpen}
+        className={`lg:hidden fixed inset-y-0 left-0 z-50 w-[240px] bg-sidebar text-white flex flex-col shadow-modal transform transition-transform duration-200 ease-out ${
+          drawerOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <div className="px-5 py-4 flex items-center justify-between border-b border-white/10">
+          <span className="font-brand text-2xl tracking-tight text-white leading-none">
+            VaultGuard
+          </span>
+          <button
+            type="button"
+            onClick={() => setDrawerOpen(false)}
+            aria-label="Close navigation drawer"
+            className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-lg text-stone hover:text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sienna"
+          >
+            <X className="w-5 h-5" aria-hidden="true" />
+          </button>
+        </div>
+
+        <nav className="pt-3 flex-1 overflow-y-auto" aria-label="Drawer sections">
+          <ul className="space-y-1">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
@@ -49,9 +90,10 @@ export default function Sidebar({ activeTab, onSelectTab }) {
                 <li key={item.id}>
                   <button
                     type="button"
+                    tabIndex={drawerOpen ? 0 : -1}
                     onClick={() => handleSelect(item.id)}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`w-full flex items-center gap-3.5 px-5 py-3 text-sm font-medium transition-colors text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-white ${
+                    className={`w-full min-h-[44px] flex items-center gap-3.5 px-6 py-3 text-[15px] font-medium transition-colors text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-white ${
                       isActive
                         ? 'bg-sienna text-white'
                         : 'text-[#D6CFC7] hover:text-white hover:bg-white/5'
@@ -65,12 +107,12 @@ export default function Sidebar({ activeTab, onSelectTab }) {
             })}
           </ul>
         </nav>
-      )}
+      </aside>
 
-      {/* Desktop fixed left dark sidebar */}
+      {/* Desktop (>=1024px) always-visible fixed 240px left sidebar */}
       <aside
         aria-label="Main navigation"
-        className="hidden md:flex md:flex-col md:w-56 lg:w-60 shrink-0 bg-sidebar text-white min-h-screen sticky top-0 h-screen select-none"
+        className="hidden lg:flex lg:flex-col lg:w-[240px] shrink-0 bg-sidebar text-white min-h-screen sticky top-0 h-screen select-none"
       >
         <div className="px-6 pt-6 pb-5 border-b border-white/10">
           <span className="font-brand text-[26px] tracking-tight text-white leading-none block">

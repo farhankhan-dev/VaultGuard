@@ -3,7 +3,9 @@
 @tailwind utilities;
 
 @layer base {
-  html {
+  html,
+  body {
+    overflow-x: hidden;
     font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     background-color: #FAF9F6;
     color: #1A1A1A;
@@ -19,6 +21,36 @@
 .font-serif-lining {
   font-family: "Playfair Display", Georgia, serif;
   font-variant-numeric: lining-nums;
+}
+
+.vg-dark-surface::selection,
+.vg-dark-surface *::selection {
+  background-color: rgba(91, 210, 231, 0.32);
+  color: #FFFFFF;
+}
+
+.vg-dark-forensic::selection,
+.vg-dark-forensic *::selection {
+  background-color: rgba(224, 169, 59, 0.3);
+  color: #E8E6E1;
+}
+
+.vg-card {
+  background-color: #FFFFFF;
+  border-radius: 12px;
+  border: 1px solid #E5E0D8;
+  box-shadow: 0 1px 3px rgba(26, 26, 26, 0.04), 0 4px 12px rgba(26, 26, 26, 0.03);
+  padding: clamp(16px, 2vw, 24px);
+}
+
+.vg-section-stack {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 2vw, 24px);
+}
+
+.vg-grid-gap {
+  gap: clamp(16px, 2vw, 24px);
 }
 
 /* Native dialog backdrop styling */

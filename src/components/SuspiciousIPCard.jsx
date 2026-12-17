@@ -26,7 +26,7 @@ export default function SuspiciousIPCard({
   return (
     <section
       aria-labelledby="suspicious-ip-heading"
-      className="bg-white rounded-[12px] border border-warmborder shadow-card p-6 flex flex-col justify-between"
+      className="vg-card flex flex-col justify-between flex-1"
     >
       <div>
         <div className="flex items-center justify-between gap-2">
@@ -34,12 +34,12 @@ export default function SuspiciousIPCard({
             Suspicious IP address
           </h2>
           {ipList.length > 1 && (
-            <div className="flex items-center gap-1 text-xs text-muted">
+            <div className="flex items-center gap-1 text-xs text-muted shrink-0">
               <button
                 type="button"
                 onClick={() => setIndex((prev) => (prev - 1 + ipList.length) % ipList.length)}
                 aria-label="Previous suspicious IP"
-                className="p-1 rounded hover:bg-canvas text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-sienna"
+                className="min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded hover:bg-canvas text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-sienna"
               >
                 <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
@@ -50,7 +50,7 @@ export default function SuspiciousIPCard({
                 type="button"
                 onClick={() => setIndex((prev) => (prev + 1) % ipList.length)}
                 aria-label="Next suspicious IP"
-                className="p-1 rounded hover:bg-canvas text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-sienna"
+                className="min-w-[32px] min-h-[32px] inline-flex items-center justify-center rounded hover:bg-canvas text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-sienna"
               >
                 <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
@@ -60,7 +60,10 @@ export default function SuspiciousIPCard({
 
         {activeIP ? (
           <>
-            <p className="mt-4 text-[26px] font-bold tracking-tight text-ink tabular-nums break-all">
+            <p
+              className="mt-4 font-bold tracking-tight text-ink tabular-nums break-all leading-tight"
+              style={{ fontSize: 'clamp(22px, 2.8vw, 28px)' }}
+            >
               {activeIP}
             </p>
             <p className="mt-2.5 text-sm text-muted leading-relaxed">
@@ -83,7 +86,7 @@ export default function SuspiciousIPCard({
             type="button"
             onClick={() => onToggleBlockIP(activeIP)}
             aria-pressed={isBlocked}
-            className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sienna ${
+            className={`w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sienna ${
               isBlocked
                 ? 'bg-threat-safe/10 text-threat-safe border border-threat-safe/30 hover:bg-threat-safe/15'
                 : 'border border-sienna text-sienna bg-transparent hover:bg-sienna/5'

@@ -1,10 +1,11 @@
-import { Radio, RotateCcw } from 'lucide-react';
+import { Radio, RotateCcw, ShieldCheck } from 'lucide-react';
 
 export default function SettingsView({
   thresholds,
   onUpdateThresholds,
   onResetThresholds,
   onOpenLiveStream,
+  onNavigate,
 }) {
   return (
     <div className="space-y-6 max-w-4xl">
@@ -96,6 +97,45 @@ export default function SettingsView({
           <span>Open Live Stream</span>
         </button>
       </section>
+
+      {/* Legal, Compliance & Zero-Trust Policy links */}
+      {onNavigate && (
+        <section className="bg-white rounded-[12px] border border-warmborder shadow-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <ShieldCheck className="w-5 h-5 text-sienna shrink-0 mt-0.5" aria-hidden="true" />
+            <div>
+              <h2 className="text-[15px] font-semibold text-ink">Legal & Zero-Trust Documentation</h2>
+              <p className="text-sm text-muted mt-1">
+                Review how VaultGuard processes browser uploads, masks PII, and isolates live log streams.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 text-xs font-medium shrink-0">
+            <button
+              type="button"
+              onClick={() => onNavigate('/legal/privacy')}
+              className="px-3 py-1.5 rounded-lg border border-stone text-ink hover:bg-canvas"
+            >
+              Privacy Policy
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('/legal/terms')}
+              className="px-3 py-1.5 rounded-lg border border-stone text-ink hover:bg-canvas"
+            >
+              Terms of Service
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigate('/legal/data-security')}
+              className="px-3 py-1.5 rounded-lg border border-stone text-ink hover:bg-canvas"
+            >
+              Security & Trust
+            </button>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

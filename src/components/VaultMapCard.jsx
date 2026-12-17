@@ -22,7 +22,7 @@ export default function VaultMapCard({ nodes = [], selectedNode, onSelectNode })
   return (
     <section
       aria-labelledby="vault-map-heading"
-      className="bg-white rounded-[12px] border border-warmborder shadow-card p-6 flex flex-col"
+      className="vg-card flex flex-col flex-1"
     >
       <div className="flex items-center justify-between gap-2 mb-4">
         <h2 id="vault-map-heading" className="text-[15px] font-semibold text-ink">
@@ -39,7 +39,7 @@ export default function VaultMapCard({ nodes = [], selectedNode, onSelectNode })
         )}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
         {nodes.map((node) => {
           const isSelected = selectedNode === node.name;
           const styles = getStyles(node.severity, isSelected);
@@ -55,7 +55,7 @@ export default function VaultMapCard({ nodes = [], selectedNode, onSelectNode })
                     'aria-pressed': isSelected,
                   }
                 : {})}
-              className={`min-h-[112px] rounded-lg border-[1.5px] p-4 flex flex-col justify-between text-left transition-shadow hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sienna ${styles.box}`}
+              className={`min-h-[110px] rounded-lg border-[1.5px] p-4 flex flex-col justify-between text-left transition-shadow hover:shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sienna ${styles.box}`}
             >
               <span className="text-sm font-medium text-ink">{node.name}</span>
               <span className={`text-[13px] font-medium mt-4 ${styles.status}`}>

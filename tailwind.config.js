@@ -7,6 +7,12 @@ export default {
         canvas: '#FAF9F6',
         sidebar: '#1E1F22',
         ink: '#1A1A1A',
+        forensic: {
+          bg: '#0B0D12',
+          surface: '#12151D',
+          text: '#E8E6E1',
+          gold: '#E0A93B',
+        },
         sienna: {
           DEFAULT: '#B5542D',
           hover: '#9E4623',
@@ -24,6 +30,7 @@ export default {
       fontFamily: {
         brand: ['"DM Serif Display"', 'Georgia', 'serif'],
         serif: ['"Playfair Display"', 'Georgia', 'serif'],
+        forensic: ['"Cormorant Garamond"', 'Georgia', 'serif'],
         sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
