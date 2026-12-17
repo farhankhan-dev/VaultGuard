@@ -1,0 +1,98 @@
+================================================================================
+VAULTGUARD — SELF-HARDENING & SECURITY CHECKLIST
+("The Hunter Shouldn't Get Hunted")
+================================================================================
+Kyunki VaultGuard khud ek security & forensics tool hai, attackers (ya judges)
+is app ko hi target kar sakte hain. Yeh checklist Frontend, Backend, aur Infra
+ko secure rakhne ke liye hai.
+
+
+1. FRONTEND SECURITY (REACT + VITE)
+--------------------------------------------------------------------------------
+[ ] 1. Log-Based XSS Prevention (Sabse Zaroori!)
+    - Attacker log ke `user`, `resource`, ya `ip` field mein `<script>alert(1)</script>`
+      ya `<img onerror=...>` daal sakta hai.
+    - Rule: Kabhi `dangerouslySetInnerHTML` use mat karo. React JSX mein seedha
+      render karo (React automatically HTML escape karta hai).
+
+[ ] 2. File Upload DoS Protection (Mode 1)
+    - Sirf `.csv` aur `.json` allow karo.
+    - Max file size limit lagao (e.g. 10 MB - 20 MB) taaki koi 500 MB ki fake
+      file daal kar browser crash na kar sake.
+    - Parsing & detection Web Worker mein chalao taaki UI freeze na ho.
+
+[ ] 3. CSV Formula Injection Protection (Report Export)
+    - Agar CSV export kar rahe ho aur koi log field `=`, `+`, `-`, `@` se start
+      ho, toh Excel mein formula execute ho sakta hai. Export se pehle aise
+      cells ke aage `'` (single quote) lagao.
+
+[ ] 4. Zero Secrets in Frontend
+    - `VITE_*` variables public hote hain (browser bundle mein dikhte hain).
+    - Kabhi bhi Email API key, DB password, ya JWT secret frontend mein mat rakho.
+
+[ ] 5. Security Headers (Cloudflare / Hosting Par)
+    - `X-Content-Type-Options: nosniff`
+    - `X-Frame-Options: DENY` (Clickjacking rokne ke liye)
+    - `Referrer-Policy: strict-origin-when-cross-origin`
+    - `Content-Security-Policy` (CSP): Sirf apna domain + Google Fonts allow karo.
+
+
+2. BACKEND SECURITY (FASTAPI)
+--------------------------------------------------------------------------------
+[ ] 1. Brute-Force Protection on VaultGuard Login!
+    - Irony hogi agar koi VaultGuard ke hi `/auth/login` ko brute-force kar de!
+    - Rate limiting lagao (e.g. `slowapi` ya Redis: max 5 login attempts / min
+      per IP).
+
+[ ] 2. Password & API Key Hashing
+    - Passwords: `bcrypt` ya `argon2` se hash karo (plain text kabhi nahi).
+    - API Keys: `secrets.token_urlsafe(32)` se generate karo, DB mein sirf
+      `SHA-256` hash store karo. Raw key user ko sirf banate waqt 1 baar dikhao.
+
+[ ] 3. Strict Input Validation & Size Limits (`/ingest`)
+    - Pydantic models se har log event validate karo (field types, max string
+      length, allowed action/status values).
+    - Request body limit: max 1-5 MB per call, aur max 500 events per batch.
+    - Rate limit per API Key taaki koi log flood karke server down na kare.
+
+[ ] 4. WebSocket Isolation (`/ws/live`)
+    - Connection handshake par JWT verify karo.
+    - User Isolation: User A ko sirf User A ki API key ke logs/alerts milein,
+      kisi aur user ka data kabhi leak na ho.
+
+[ ] 5. CORS Lockdown
+    - Production mein `allow_origins=["*"]` kabhi mat rakho.
+    - Sirf apna exact frontend URL allow karo (e.g. `https://vaultguard.app`,
+      `http://localhost:5173` sirf dev mein).
+
+[ ] 6. Email Bombing Prevention
+    - `/ingest` par attack aane par email alert ke liye **5-10 min cooldown**
+      rakho (per user + per intruder IP), warna attacker fake failed logins
+      bhej kar aapka email quota/inbox spam kar dega.
+
+[ ] 7. PII / Sensitive Data Masking
+    - `/ingest` mein aane wale emails, account numbers, tokens ko store ya
+      WebSocket par push karne se pehle mask karo (e.g. `a***@bank.in`).
+
+
+3. DATABASE & INFRASTRUCTURE (POSTGRESQL + DEPLOY)
+--------------------------------------------------------------------------------
+[ ] 1. SQL Injection Prevention
+    - Sirf SQLAlchemy parameterized queries use karo. Kabhi bhi f-string se
+      raw SQL query mat banao.
+
+[ ] 2. Secrets & Environment
+    - `DATABASE_URL`, `JWT_SECRET`, `RESEND_API_KEY` hamesha `.env` mein rakho
+      (aur `.gitignore` mein `.env` already added hai).
+    - Production DB connection mein SSL (`sslmode=require`) on rakho.
+
+[ ] 3. Dependency Hygiene
+    - Deploy se pehle `npm audit` (frontend) aur `pip-audit` (backend) check karo.
+
+
+4. HACKATHON BONUS POINT (JUDGES KE LIYE)
+--------------------------------------------------------------------------------
+Presentation mein 1 slide / 1 line yeh bolna:
+  "We also hardened VaultGuard itself against XSS from malicious log payloads,
+   login brute-forcing, API key leaks, and email alert flooding."
+================================================================================
