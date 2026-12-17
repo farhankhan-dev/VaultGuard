@@ -13,7 +13,6 @@
       radial-gradient(at 88% 14%, rgba(16, 185, 129, 0.055) 0px, transparent 44%);
     background-attachment: fixed;
     color: #0F172A;
-    scrollbar-gutter: stable;
   }
 
   /* Prevent background page scroll when native modal dialog is open */
