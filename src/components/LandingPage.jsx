@@ -48,13 +48,23 @@ export default function LandingPage({
     >
       {/* Above-the-fold Hero Viewport matching reference screenshot structure */}
       <div className="min-h-screen w-full relative flex flex-col justify-between overflow-hidden">
+        {/* Mobile ambient color glow so mint/cyan/violet palette shines on narrow screens too */}
+        <div
+          aria-hidden="true"
+          className="md:hidden pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 w-[130vw] h-[360px] rounded-full opacity-35 blur-3xl z-0"
+          style={{
+            background:
+              'radial-gradient(circle at 30% 40%, rgba(126,228,147,0.45), transparent 55%), radial-gradient(circle at 75% 45%, rgba(197,193,235,0.4), transparent 55%)',
+          }}
+        />
+
         {/* Exact coordinate-matched twisting ribbons & subtle top-right hairline from reference */}
         <svg
           viewBox="0 0 1054 708"
           fill="none"
           preserveAspectRatio="xMidYMid slice"
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 w-full h-full z-10"
+          className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[165%] h-[65%] sm:inset-0 sm:left-0 sm:translate-x-0 sm:w-full sm:h-full z-10"
         >
           <defs>
             <linearGradient id="vgRib1" x1="298" y1="0" x2="515" y2="235" gradientUnits="userSpaceOnUse">
