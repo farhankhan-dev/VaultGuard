@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Lock } from 'lucide-react';
+import { ChevronDown, Lock, Menu, X } from 'lucide-react';
 
 export default function LandingPage({
   onLiveStreaming,
@@ -7,16 +7,24 @@ export default function LandingPage({
   onNavigate,
 }) {
   const legalMenuRef = useRef(null);
+  const mobileMenuRef = useRef(null);
   const [legalMenuOpen, setLegalMenuOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     const handleOutside = (event) => {
       if (legalMenuRef.current && !legalMenuRef.current.contains(event.target)) {
         setLegalMenuOpen(false);
       }
+      if (mobileMenuRef.current && !mobileMenuRef.current.contains(event.target)) {
+        setMobileMenuOpen(false);
+      }
     };
     const handleEsc = (event) => {
-      if (event.key === 'Escape') setLegalMenuOpen(false);
+      if (event.key === 'Escape') {
+        setLegalMenuOpen(false);
+        setMobileMenuOpen(false);
+      }
     };
     document.addEventListener('mousedown', handleOutside);
     window.addEventListener('keydown', handleEsc);
@@ -101,11 +109,11 @@ export default function LandingPage({
           />
         </svg>
 
-        {/* Top translucent pill navbar: VaultGuard text left | Home, About Us, Legal center | Folder Logo right */}
-        <header className="relative z-40 w-full max-w-[1200px] mx-auto px-4 sm:px-8 pt-5 sm:pt-7 shrink-0">
+        {/* Top translucent pill navbar: VaultGuard left | Home, About Us, Legal center (desktop) | Logo + Mobile Hamburger right */}
+        <header ref={mobileMenuRef} className="relative z-40 w-full max-w-[1200px] mx-auto px-4 sm:px-8 pt-4 sm:pt-7 shrink-0">
           <nav
             aria-label="Primary landing navigation"
-            className="w-full rounded-full border border-white/20 bg-white/[0.06] backdrop-blur-xl backdrop-saturate-150 shadow-[0_8px_32px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.18)] px-4 sm:px-9 py-2.5 sm:py-3 grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-6"
+            className="w-full rounded-full border border-white/20 bg-white/[0.06] backdrop-blur-xl backdrop-saturate-150 shadow-[0_8px_32px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.18)] px-4 sm:px-9 py-2.5 sm:py-3 flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] gap-3 md:gap-6"
           >
             <button
               type="button"
@@ -120,8 +128,8 @@ export default function LandingPage({
               </span>
             </button>
 
-            {/* Center navigation: Home, About Us, Legal */}
-            <div className="flex items-center justify-center gap-3 sm:gap-10 text-[11px] sm:text-sm font-normal text-white/80">
+            {/* Center navigation (Desktop/Tablet): Home, About Us, Legal */}
+            <div className="hidden md:flex items-center justify-center gap-10 text-sm font-normal text-white/80">
               <button
                 type="button"
                 onClick={() => scrollToSection('top')}
@@ -199,15 +207,92 @@ export default function LandingPage({
               </div>
             </div>
 
-            {/* Right side logo from public folder */}
-            <div className="flex items-center justify-end">
+            {/* Right side logo + mobile hamburger */}
+            <div className="flex items-center justify-end gap-2.5">
               <img
                 src="/favicon-192x192.png"
                 alt="VaultGuard logo"
-                className="w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0"
+                className="w-7 h-7 sm:w-9 sm:h-9 object-contain shrink-0"
               />
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen((prev) => !prev)}
+                aria-expanded={mobileMenuOpen}
+                aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-full border border-white/15 bg-white/[0.06] text-white/90 hover:bg-white/15 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#8CF29E]"
+              >
+                {mobileMenuOpen ? (
+                  <X className="w-4 h-4" aria-hidden="true" />
+                ) : (
+                  <Menu className="w-4 h-4" aria-hidden="true" />
+                )}
+              </button>
             </div>
           </nav>
+
+          {/* Mobile frosted-glass dropdown menu */}
+          {mobileMenuOpen && (
+            <div className="md:hidden mt-2.5 rounded-2xl border border-white/20 bg-[#0D1017]/90 backdrop-blur-xl backdrop-saturate-150 shadow-[0_16px_40px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.14)] p-2 space-y-1">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  scrollToSection('top');
+                }}
+                className="w-full text-left px-4 py-2.5 rounded-xl text-sm text-white/90 hover:bg-white/10 transition-colors"
+              >
+                Home
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  scrollToSection('about-vaultguard');
+                }}
+                className="w-full text-left px-4 py-2.5 rounded-xl text-sm text-white/90 hover:bg-white/10 transition-colors"
+              >
+                About Us
+              </button>
+              <div className="my-1 border-t border-white/10 pt-1">
+                <p className="px-4 py-1 text-[10px] font-mono uppercase tracking-wider text-white/45">
+                  Legal
+                </p>
+                <a
+                  href="/legal/privacy"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setMobileMenuOpen(false);
+                    onNavigate('/legal/privacy');
+                  }}
+                  className="block w-full text-left px-4 py-2 rounded-xl text-sm text-white/80 hover:bg-white/10 hover:text-white"
+                >
+                  Privacy Policy
+                </a>
+                <a
+                  href="/legal/terms"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setMobileMenuOpen(false);
+                    onNavigate('/legal/terms');
+                  }}
+                  className="block w-full text-left px-4 py-2 rounded-xl text-sm text-white/80 hover:bg-white/10 hover:text-white"
+                >
+                  Terms of Service
+                </a>
+                <a
+                  href="/legal/data-security"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    setMobileMenuOpen(false);
+                    onNavigate('/legal/data-security');
+                  }}
+                  className="block w-full text-left px-4 py-2 rounded-xl text-sm text-white/80 hover:bg-white/10 hover:text-white"
+                >
+                  Security &amp; Trust
+                </a>
+              </div>
+            </div>
+          )}
         </header>
 
         {/* Main Hero Composition — Exact Reference Structure */}
@@ -225,20 +310,20 @@ export default function LandingPage({
                     'linear-gradient(90deg, #7EE493 0%, #65E0CD 18%, #5BD2E7 32%, #64C8EC 44%, #9AB0D3 54%, #C5C1EB 64%, #E2E0F0 78%, #F0F0F2 100%)',
                 }}
               >
-                <span className="block font-forensic italic font-medium tracking-[0.01em] text-[clamp(38px,6.4vw,90px)]">
+                <span className="block whitespace-nowrap font-forensic italic font-medium tracking-[0.01em] text-[clamp(38px,9.5vw,108px)]">
                   Real-Time
                 </span>
-                <span className="block font-semibold uppercase tracking-[0.06em] text-[clamp(36px,6.2vw,88px)]">
+                <span className="block whitespace-nowrap font-semibold uppercase tracking-[0.05em] text-[clamp(32px,8.2vw,102px)]">
                   LOG FORENSICS
                 </span>
-                <span className="block font-forensic italic font-medium tracking-[0.01em] text-[clamp(36px,6.2vw,88px)]">
+                <span className="block whitespace-nowrap font-forensic italic font-medium tracking-[0.01em] text-[clamp(36px,9vw,104px)]">
                   Threat Defense
                 </span>
               </h1>
             </div>
 
             {/* Full unbroken hooded figure + hands + silver chain */}
-            <div className="relative z-20 -mt-[15%] sm:-mt-[168px] md:-mt-[195px] w-[min(94vw,590px)] flex justify-center pointer-events-none">
+            <div className="relative z-20 -mt-[68px] sm:-mt-[190px] md:-mt-[225px] w-[min(88vw,590px)] flex justify-center pointer-events-none">
               <img
                 src="/hero-person.png"
                 alt="Hooded figure breaking a steel chain"
@@ -253,7 +338,7 @@ export default function LandingPage({
             </div>
 
             {/* Buttons & Quote positioned higher with glassmorphism */}
-            <div className="relative z-30 mt-1 sm:-mt-12 md:-mt-16 w-full flex flex-col items-center text-center px-2">
+            <div className="relative z-30 mt-3 sm:-mt-12 md:-mt-16 w-full flex flex-col items-center text-center px-2">
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4 w-full max-w-[540px]">
                 <button
                   type="button"
