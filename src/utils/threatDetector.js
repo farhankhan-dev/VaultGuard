@@ -53,11 +53,6 @@ function mapResourceToNode(resourceRaw, actionRaw) {
   return { id: 'web_server', label: 'Web server' };
 }
 
-/**
- * Deterministic client-side threat detection engine.
- * Derives Threat Score, Vault Map, Attack Timeline, Suspicious IPs, and Analytics
- * from normalized CSV/JSON log entries.
- */
 export function analyzeLogs(rows, customThresholds = {}) {
   const cfg = { ...DEFAULT_THRESHOLDS, ...customThresholds };
   const sorted = [...(rows || [])].sort((a, b) => a.timestampMs - b.timestampMs);
@@ -84,7 +79,6 @@ export function analyzeLogs(rows, customThresholds = {}) {
     };
   }
 
-  // Per-IP & per-session tracking
   const ipStats = new Map();
   const sessionResources = new Map();
   let totalBytesOut = 0;
@@ -119,7 +113,6 @@ export function analyzeLogs(rows, customThresholds = {}) {
     stat.totalEvents += 1;
     stat.resourcesTouched.add(row.resource);
 
-    // Track session resources for lateral movement
     if (!sessionResources.has(row.session_id)) {
       sessionResources.set(row.session_id, []);
     }
@@ -133,7 +126,6 @@ export function analyzeLogs(rows, customThresholds = {}) {
   const avgBytes = bytesSampleCount > 0 ? totalBytesOut / bytesSampleCount : 0;
   const exfilFloorBytes = cfg.exfilMbThreshold * 1024 * 1024;
 
-  // Vault map state tracker
   const vaultNodes = {
     login_page: { id: 'login_page', name: 'Login page', statusText: 'Normal', severity: 'safe', hitCount: 0 },
     admin_account: { id: 'admin_account', name: 'Admin account', statusText: 'Protected', severity: 'safe', hitCount: 0 },
@@ -161,7 +153,6 @@ export function analyzeLogs(rows, customThresholds = {}) {
 
     let stage = 'normal';
 
-    // 1. Reconnaissance detection
     if (
       row.action === 'port_scan' ||
       row.details.toLowerCase().includes('scan') ||
@@ -180,7 +171,6 @@ export function analyzeLogs(rows, customThresholds = {}) {
       }
     }
 
-    // 2. Brute force detection (60s sliding window + burst count)
     if (row.action === 'login' && row.status === 'failed') {
       stage = 'recon';
       const attempts = row.count > 1 ? row.count : 1;
@@ -191,7 +181,6 @@ export function analyzeLogs(rows, customThresholds = {}) {
         stat.failedLoginTimes.push(row.timestampMs);
       }
 
-      // Prune entries older than 60s
       while (
         stat.failedLoginTimes.length > 0 &&
         row.timestampMs - stat.failedLoginTimes[0] > 60_000
@@ -215,7 +204,6 @@ export function analyzeLogs(rows, customThresholds = {}) {
       }
     }
 
-    // 3. Unauthorized access / breach detection
     const hourUtc = new Date(row.timestampMs).getUTCHours();
     const isOddHour = hourUtc >= cfg.oddHourStart && hourUtc < cfg.oddHourEnd;
     const isPrivileged = ['admin', 'root', 'superuser', 'sysadmin', 'svc_backup'].includes(
@@ -258,7 +246,6 @@ export function analyzeLogs(rows, customThresholds = {}) {
       }
     }
 
-    // 4. Data exfiltration detection
     const isExfilAction = row.action === 'export' || row.action === 'db_query' || row.action === 'file_access';
     const isLargeTransfer =
       row.bytes_out >= exfilFloorBytes ||
@@ -297,7 +284,6 @@ export function analyzeLogs(rows, customThresholds = {}) {
     enrichedRows.push({ ...row, stage, vaultNode: mapped.label });
   }
 
-  // Lateral movement check: 3+ distinct resources within 2 minutes in a session
   for (const [, events] of sessionResources.entries()) {
     const distinct = new Set(events.map((e) => e.resource));
     if (distinct.size >= 3) {
@@ -313,7 +299,6 @@ export function analyzeLogs(rows, customThresholds = {}) {
     }
   }
 
-  // Summarize recon & brute-force timeline events per IP cleanly (avoids noisy duplicate rows)
   for (const stat of ipStats.values()) {
     if (stat.reconPages > 0 && stat.reconTime) {
       const pagesLabel =

@@ -1,6 +1,3 @@
-/**
- * Formula-injection safe CSV cell escaping (guards =, +, -, @, \t, \r prefixes).
- */
 export function sanitizeCsvCell(value) {
   const str = value === null || value === undefined ? '' : String(value);
   const needsQuotePrefix = /^[=+\-@\t\r]/.test(str);

@@ -131,7 +131,6 @@ export default function ReportsView({
 
   return (
     <div className="space-y-6">
-      {/* Local Export Controls */}
       <div className="bg-white rounded-[12px] border border-warmborder shadow-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
         <div>
           <h2 className="text-[15px] font-semibold text-ink">Forensics report export</h2>
@@ -167,7 +166,6 @@ export default function ReportsView({
         </div>
       </div>
 
-      {/* Executive Summary Report Card */}
       <article className="bg-white rounded-[12px] border border-warmborder shadow-card p-7 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-warmborder">
           <div>
@@ -229,7 +227,6 @@ export default function ReportsView({
         </div>
       </article>
 
-      {/* Cloud Investigations History (Backend Mode 2 / Cloud Save) */}
       <section className="bg-white rounded-[12px] border border-warmborder shadow-card p-6 space-y-5 no-print">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>

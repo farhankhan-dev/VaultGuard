@@ -1,16 +1,5 @@
 import { normalizeLogRow } from './logParser.js';
 
-/**
- * Raw log rows backing the default sample dataset (matching the reference screenshot).
- * When processed by `analyzeLogs()`, produces:
- *   - Threat score: 100 (Critical risk)
- *   - Breakdown: Reconnaissance 10, brute force 30, access 25, exfiltration 35
- *   - Vault map: Login page (Brute force attack), Admin account (Compromised),
- *                Web server (Being scanned), Data storage (Data exfiltrated)
- *   - Attack timeline: 02:00 Scanned 40 pages | 02:05 12 failed logins |
- *                      02:06 Successful login as admin | 02:10 Downloaded 2.4 GB
- *   - Suspicious IP: 45.33.12.9
- */
 const RAW_SAMPLE_EVENTS = [
   {
     timestamp: '2026-12-17T01:54:12Z',
@@ -46,7 +35,6 @@ const RAW_SAMPLE_EVENTS = [
     pages_scanned: 40,
     details: 'Scanned 40 pages across public routes',
   },
-  // 12 failed logins in a 60s window starting 02:05
   ...Array.from({ length: 12 }, (_, idx) => ({
     timestamp: `2026-12-17T02:05:${String(idx * 4).padStart(2, '0')}Z`,
     ip: '45.33.12.9',
@@ -97,17 +85,12 @@ export function getSampleLogRows() {
   return RAW_SAMPLE_EVENTS.map((row, index) => normalizeLogRow(row, index));
 }
 
-/**
- * Generates a realistic 500-row mixed traffic + multi-stage intrusion sample dataset
- * for stress-testing the Web Worker detector and Logs/Analytics views.
- */
 export function get500RowSampleLogs() {
   const normalUsers = ['maya.patel', 'liam.chen', 'olivia.ross', 'dev.ci', 'ops.monitor'];
   const normalIPs = ['10.14.2.18', '10.14.8.44', '10.14.12.7', '172.16.4.22'];
   const resources = ['web_server', 'login_page', 'data_storage'];
   const rows = [];
 
-  // 475 legitimate daytime business-hour events (09:00Z - 16:55Z) so normal IPs are never false-flagged
   const baseMs = Date.parse('2026-12-17T09:00:00Z');
   for (let i = 0; i < 474; i++) {
     const ts = new Date(baseMs + i * 55000).toISOString();
@@ -124,7 +107,6 @@ export function get500RowSampleLogs() {
     });
   }
 
-  // Embed a realistic, coordinated 26-event digital heist (Recon -> Brute Force -> Breach -> Pivot -> Loot)
   const attackRows = [
     {
       timestamp: '2026-12-17T02:11:05Z',

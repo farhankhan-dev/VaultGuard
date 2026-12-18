@@ -27,7 +27,6 @@ export function setStoredAuth(auth) {
       window.sessionStorage.removeItem(AUTH_STORAGE_KEY);
     }
   } catch {
-    // Ignore storage quota errors
   }
 }
 
@@ -90,7 +89,6 @@ async function apiFetch(path, { method = 'GET', body, token, headers = {} } = {}
   return data;
 }
 
-// 1. Auth
 export async function signup(email, password) {
   return apiFetch('/auth/signup', {
     method: 'POST',
@@ -105,7 +103,6 @@ export async function login(email, password) {
   });
 }
 
-// 2. API Keys (Bearer JWT)
 export async function createApiKey(token, label, consent = {}) {
   const payload = {
     label,
@@ -145,7 +142,6 @@ export async function deleteApiKey(token, id) {
   });
 }
 
-// 3. Cloud Investigations (Bearer JWT)
 export async function saveInvestigation(token, payload) {
   return apiFetch('/investigations', {
     method: 'POST',
@@ -175,7 +171,6 @@ export async function deleteInvestigation(token, id) {
   });
 }
 
-// 4. Live Ingest & WebSocket
 export function toIngestEvents(rows = []) {
   return rows.map((row) => {
     const event = {

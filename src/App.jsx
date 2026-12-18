@@ -52,14 +52,12 @@ export default function App() {
   const [selectedVaultNode, setSelectedVaultNode] = useState(null);
 
   const [uploadError, setUploadError] = useState('');
-  const [pendingUpload, setPendingUpload] = useState(null); // { file, fileName, format }
+  const [pendingUpload, setPendingUpload] = useState(null);
   const [isParsing, setIsParsing] = useState(false);
 
-  // /live-stream & backend JWT auth state
   const [liveAuthUser, setLiveAuthUser] = useState(() => getStoredAuth());
   const [liveStreamSource, setLiveStreamSource] = useState(null);
 
-  // Confirmation modal before leaving /dashboard so users don't accidentally lose in-memory analysis
   const [pendingLeaveRoute, setPendingLeaveRoute] = useState(null);
 
   const requestLeaveDashboard = (targetPath) => {
@@ -74,7 +72,6 @@ export default function App() {
     }
   };
 
-  // Pagination for Analyzed log entries table (25 rows per page)
   const LOGS_PER_PAGE = 25;
   const [logPage, setLogPage] = useState(1);
 
@@ -82,7 +79,6 @@ export default function App() {
     setLogPage(1);
   }, [logRows]);
 
-  // Automatic progressive log-reading animation on /dashboard
   const [visibleLogCount, setVisibleLogCount] = useState(() => getSampleLogRows().length);
   const [isScanning, setIsScanning] = useState(false);
 
@@ -105,7 +101,7 @@ export default function App() {
     }, 35);
 
     return () => window.clearInterval(timer);
-  }, [route, isScanning, visibleLogCount, logRows.length]); // { rows, fileName, isUpload }
+  }, [route, isScanning, visibleLogCount, logRows.length]);
 
   const handleSetAuthUser = (nextUser) => {
     setLiveAuthUser(nextUser);
@@ -260,13 +256,11 @@ export default function App() {
     );
   };
 
-  // Legal routes (/legal/privacy, /legal/terms, /legal/data-security)
   if (route.startsWith('/legal/')) {
     const docKey = route.replace('/legal/', '');
     return <LegalPage docKey={docKey} onNavigate={navigateTo} />;
   }
 
-  // Dedicated /upload page
   if (route === '/upload') {
     return (
       <UploadPage
@@ -280,7 +274,6 @@ export default function App() {
     );
   }
 
-  // Dedicated full-screen /live-stream route
   if (route === '/live-stream') {
     const streamRows = liveStreamSource?.rows || [];
     const streamFileName = liveStreamSource?.fileName || '';
@@ -311,7 +304,6 @@ export default function App() {
     );
   }
 
-  // Landing Page at root route "/"
   if (route === '/') {
     return (
       <>
@@ -333,7 +325,6 @@ export default function App() {
 
   return (
     <div className="min-h-screen vg-dashboard-bg text-ink flex flex-col">
-      {/* Clean public Forensics Report top bar (no admin sidebar) */}
       <header className="border-b border-slate-200/80 bg-white/90 backdrop-blur-md sticky top-0 z-20 no-print">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
@@ -447,7 +438,6 @@ export default function App() {
           </div>
         )}
 
-        {/* Attack Kill-Chain Progress Strip */}
         <div className="mb-5 grid grid-cols-2 lg:grid-cols-4 gap-3 no-print">
           {[
             {
@@ -544,7 +534,6 @@ export default function App() {
               </div>
             </div>
 
-          {/* Paginated Log Entries Table (25 rows per page) */}
           <section className="vg-card">
             {(() => {
               const totalRows = analysis.enrichedRows.length;
@@ -654,8 +643,6 @@ export default function App() {
           </section>
           </div>
 
-
-        {/* Dedicated Executive Print / PDF Report Template */}
         <section className="hidden print:block space-y-6 text-slate-900">
           <div className="border-b-2 border-slate-900 pb-4 flex items-end justify-between">
             <div>

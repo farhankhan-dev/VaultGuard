@@ -1,7 +1,7 @@
 import Papa from 'papaparse';
 
-export const MAX_FILE_SIZE_BYTES = 20 * 1024 * 1024; // 20 MB DoS guard
-export const MAX_LOG_ROWS = 50000; // Memory DoS guard
+export const MAX_FILE_SIZE_BYTES = 20 * 1024 * 1024;
+export const MAX_LOG_ROWS = 50000;
 const ALLOWED_EXTENSIONS = ['.csv', '.json'];
 const ALLOWED_MIME_TYPES = new Set([
   'text/csv',
@@ -13,22 +13,15 @@ const ALLOWED_MIME_TYPES = new Set([
 ]);
 const DANGEROUS_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
-/**
- * Strip control characters, HTML angle brackets, and clamp length to prevent log-based XSS/UI abuse.
- */
 export function sanitizeLogString(value, maxLength = 160) {
   if (value === null || value === undefined) return '';
   const str = String(value)
-    // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u001F\u007F]/g, ' ')
     .replace(/[<>]/g, '')
     .trim();
   return str.length > maxLength ? `${str.slice(0, maxLength - 1)}…` : str;
 }
 
-/**
- * Validate uploaded file name, extension, MIME type, and size before reading into memory.
- */
 export function validateLogFile(file) {
   if (!file) {
     return { valid: false, error: 'No file selected.' };
@@ -80,9 +73,6 @@ export function validateLogFile(file) {
   };
 }
 
-/**
- * Parse human-readable size strings like "2.4 GB", "512 MB", "120 KB", or numeric byte/KB counts.
- */
 export function parseBytesValue(rawBytes, fallbackDetails = '') {
   if (typeof rawBytes === 'number' && Number.isFinite(rawBytes)) {
     return Math.max(0, rawBytes);
@@ -112,9 +102,6 @@ export function parseBytesValue(rawBytes, fallbackDetails = '') {
   return 0;
 }
 
-/**
- * Normalize flexible CSV/JSON log fields into a consistent VaultGuard LogEvent.
- */
 export function normalizeLogRow(raw, index = 0) {
   if (!raw || typeof raw !== 'object') return null;
 
@@ -166,7 +153,6 @@ export function normalizeLogRow(raw, index = 0) {
   const rawBytes = getField('bytes_out', 'bytes', 'size', 'bytes_transferred', 'transferred');
   const bytesOut = parseBytesValue(rawBytes, details);
 
-  // Infer normalized action
   let action = actionRaw || 'request';
   const combinedText = `${actionRaw} ${details} ${resource}`.toLowerCase();
   if (action.includes('scan') || action.includes('probe') || combinedText.includes('port_scan') || combinedText.includes('scanned')) {
@@ -181,7 +167,6 @@ export function normalizeLogRow(raw, index = 0) {
     action = 'file_access';
   }
 
-  // Infer normalized status
   let status = statusRaw || 'success';
   if (
     status.includes('fail') ||
@@ -199,7 +184,6 @@ export function normalizeLogRow(raw, index = 0) {
     status = 'success';
   }
 
-  // Parse timestamp to ms for sorting
   let parsedMs = Date.now() + index * 1000;
   if (timestampRaw) {
     if (/^\d{10,13}$/.test(timestampRaw)) {
@@ -252,15 +236,11 @@ function safeJsonParse(rawText) {
   return JSON.parse(rawText, (key, val) => (DANGEROUS_KEYS.has(key) ? undefined : val));
 }
 
-/**
- * Parse CSV or JSON text content into normalized log events.
- */
 export function parseLogContent(text, format) {
   if (!text || typeof text !== 'string' || !text.trim()) {
     throw new Error('The uploaded file contains no readable log data.');
   }
 
-  // Reject binary / disguised payloads containing null bytes
   if (text.includes('\u0000')) {
     throw new Error('Invalid binary content detected. Only plain text CSV or JSON logs are allowed.');
   }
@@ -293,7 +273,6 @@ export function parseLogContent(text, format) {
         rawRows = parsed.logs || parsed.events || parsed.data || parsed.records || [parsed];
       }
     } catch {
-      // Fallback: try NDJSON (one JSON object per line)
       const lines = trimmed.split(/\r?\n/).filter((l) => l.trim().length > 0);
       if (lines.length > MAX_LOG_ROWS) {
         throw new Error(`File exceeds the ${MAX_LOG_ROWS.toLocaleString()} row safety limit.`);

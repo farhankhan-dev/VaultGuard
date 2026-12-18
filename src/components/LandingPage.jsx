@@ -46,8 +46,8 @@ export default function LandingPage({
       id="top"
       className="vg-dark-surface min-h-screen w-full bg-[#000000] text-white relative overflow-x-hidden flex flex-col selection:bg-white/25 selection:text-white"
     >
-      {/* Above-the-fold Hero Viewport matching reference screenshot structure */}
       <div className="min-h-screen w-full relative flex flex-col justify-between overflow-hidden">
+<<<<<<< HEAD
         {/* Mobile ambient color glow so mint/cyan/violet palette shines on narrow screens too */}
         <div
           aria-hidden="true"
@@ -59,6 +59,8 @@ export default function LandingPage({
         />
 
         {/* Exact coordinate-matched twisting ribbons & subtle top-right hairline from reference */}
+=======
+>>>>>>> 8429daceac602df637ce4ab19f64b6bd34de5a13
         <svg
           viewBox="0 0 1054 708"
           fill="none"
@@ -89,28 +91,24 @@ export default function LandingPage({
             </linearGradient>
           </defs>
 
-          {/* Left-center ribbon sweeping from top (x=298..322) across navbar down to hood */}
           <path
             d="M298 0 C318 32 342 64 366 96 C392 128 430 156 472 184 C490 196 502 206 508 214 L496 220 C486 208 468 194 446 178 C405 148 372 118 350 86 C332 58 318 28 322 0 Z"
             fill="url(#vgRib1)"
             opacity="0.92"
           />
 
-          {/* Far-left mint-to-cyan twisting ribbon tail rising toward navbar */}
           <path
             d="M95 278 C130 264 166 244 196 214 C232 178 275 146 314 118 C324 110 332 104 334 94 C324 108 316 122 308 136 C296 154 276 168 250 184 C214 206 174 238 112 276 L98 286 Z"
             fill="url(#vgRib2)"
             opacity="0.92"
           />
 
-          {/* Right lavender-white twisting ribbon descending from navbar past right edge */}
           <path
             d="M642 46 C666 78 692 110 718 144 C752 190 778 238 802 292 C822 336 842 362 874 374 C842 356 822 326 802 276 C780 220 756 172 726 130 C702 98 678 68 660 44 Z"
             fill="url(#vgRib3)"
             opacity="0.9"
           />
 
-          {/* Subtle thin hairline curve at top-right matching reference background */}
           <path
             d="M820 0 C855 48 890 124 945 142 C1002 160 1038 106 1010 56 C985 12 918 30 894 84"
             stroke="url(#vgWire)"
@@ -119,7 +117,6 @@ export default function LandingPage({
           />
         </svg>
 
-        {/* Top translucent pill navbar: VaultGuard left | Home, About Us, Legal center (desktop) | Logo + Mobile Hamburger right */}
         <header ref={mobileMenuRef} className="relative z-40 w-full max-w-[1200px] mx-auto px-4 sm:px-8 pt-4 sm:pt-7 shrink-0">
           <nav
             aria-label="Primary landing navigation"
@@ -138,7 +135,6 @@ export default function LandingPage({
               </span>
             </button>
 
-            {/* Center navigation (Desktop/Tablet): Home, About Us, Legal */}
             <div className="hidden md:flex items-center justify-center gap-10 text-sm font-normal text-white/80">
               <button
                 type="button"
@@ -217,7 +213,6 @@ export default function LandingPage({
               </div>
             </div>
 
-            {/* Right side logo + mobile hamburger */}
             <div className="flex items-center justify-end gap-2.5">
               <img
                 src="/favicon-192x192.png"
@@ -240,7 +235,6 @@ export default function LandingPage({
             </div>
           </nav>
 
-          {/* Mobile frosted-glass dropdown menu */}
           {mobileMenuOpen && (
             <div className="md:hidden mt-2.5 rounded-2xl border border-white/20 bg-[#0D1017]/90 backdrop-blur-xl backdrop-saturate-150 shadow-[0_16px_40px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.14)] p-2 space-y-1">
               <button
@@ -305,10 +299,8 @@ export default function LandingPage({
           )}
         </header>
 
-        {/* Main Hero Composition — Exact Reference Structure */}
         <main className="relative z-20 flex-1 flex flex-col items-center justify-center w-full max-w-[1160px] mx-auto px-4 pt-6 sm:pt-8 pb-6 sm:pb-8">
           <div className="relative w-full max-w-[960px] flex flex-col items-center">
-            {/* 3-line background headline behind hooded person with editorial serif + geometric sans pairing */}
             <div
               className="relative z-10 text-center w-full pointer-events-none select-none"
               style={{ fontFamily: '"Outfit", sans-serif' }}
@@ -332,7 +324,6 @@ export default function LandingPage({
               </h1>
             </div>
 
-            {/* Full unbroken hooded figure + hands + silver chain */}
             <div className="relative z-20 -mt-[68px] sm:-mt-[190px] md:-mt-[225px] w-[min(88vw,590px)] flex justify-center pointer-events-none">
               <img
                 src="/hero-person.png"
@@ -347,7 +338,6 @@ export default function LandingPage({
               />
             </div>
 
-            {/* Buttons & Quote positioned higher with glassmorphism */}
             <div className="relative z-30 mt-3 sm:-mt-12 md:-mt-16 w-full flex flex-col items-center text-center px-2">
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 sm:gap-4 w-full max-w-[540px]">
                 <button
@@ -372,7 +362,6 @@ export default function LandingPage({
                 leaves your vault. Real-time forensics and live log defense in one command center.
               </p>
 
-              {/* Mode 1 & Mode 2 honest access note */}
               <div className="mt-3 inline-flex flex-wrap items-center justify-center gap-1.5 text-[11px] sm:text-xs text-white/60">
                 <Lock className="w-3.5 h-3.5 text-[#8CF29E] shrink-0" aria-hidden="true" />
                 <span>
@@ -394,7 +383,6 @@ export default function LandingPage({
         </main>
       </div>
 
-      {/* About Us Section — Clean Editorial Rows (No Cards / No Icons) */}
       <section
         id="about-vaultguard"
         className="relative z-20 border-t border-white/10 bg-[#050608] py-16 sm:py-24 px-4 sm:px-8"
@@ -447,7 +435,6 @@ export default function LandingPage({
         </div>
       </section>
 
-      {/* Footer */}
       <footer className="relative z-20 border-t border-white/10 bg-[#030406] py-10 sm:py-12 px-4 sm:px-8">
         <div className="max-w-5xl mx-auto">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 pb-8 border-b border-white/10">

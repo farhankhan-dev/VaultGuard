@@ -86,7 +86,7 @@ function PasswordField({
 }
 
 export default function LiveStreamAuth({ fileName, onAuthenticated, onNavigate }) {
-  const [mode, setMode] = useState('login'); // 'login' | 'signup'
+  const [mode, setMode] = useState('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -235,7 +235,6 @@ export default function LiveStreamAuth({ fileName, onAuthenticated, onNavigate }
           </p>
         </div>
 
-        {/* Login / Sign up toggle */}
         <div
           role="tablist"
           aria-label="Authentication mode"
@@ -355,7 +354,6 @@ export default function LiveStreamAuth({ fileName, onAuthenticated, onNavigate }
                 errorId="vg-new-password-error"
               />
 
-              {/* Live Password Strength Checklist */}
               <div className="rounded-lg border border-warmborder bg-canvas/70 px-3 py-2.5 grid grid-cols-2 gap-1.5 text-[11px]">
                 {[
                   { ok: pwChecks.length, label: '8+ characters' },
@@ -394,7 +392,6 @@ export default function LiveStreamAuth({ fileName, onAuthenticated, onNavigate }
                 errorId="vg-confirm-password-error"
               />
 
-              {/* Mandatory Sign Up Legal & Email Alert Consent */}
               <div className="pt-1">
                 <label className="flex items-start gap-2.5 text-xs text-muted leading-relaxed cursor-pointer">
                   <input

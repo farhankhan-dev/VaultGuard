@@ -14,10 +14,6 @@ function getWorker() {
   return workerInstance;
 }
 
-/**
- * Parses and analyzes raw CSV/JSON text in a background Web Worker when available,
- * keeping the UI responsive on large log files.
- */
 export function analyzeTextInWorker(text, format, thresholds) {
   return new Promise((resolve, reject) => {
     const worker = getWorker();
