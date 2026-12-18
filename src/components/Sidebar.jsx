@@ -31,7 +31,6 @@ export default function Sidebar({ activeTab, onSelectTab }) {
 
   return (
     <>
-      {/* Mobile & Tablet (<1024px) top bar */}
       <div className="lg:hidden bg-sidebar text-white px-4 py-2.5 flex items-center justify-between sticky top-0 z-30 border-b border-white/10">
         <span className="font-brand text-2xl tracking-tight text-white inline-flex items-center gap-2.5">
           <BrandLogo className="w-7 h-7" />
@@ -53,7 +52,6 @@ export default function Sidebar({ activeTab, onSelectTab }) {
         </button>
       </div>
 
-      {/* Off-canvas dark backdrop overlay (<1024px) */}
       <div
         aria-hidden="true"
         onClick={() => setDrawerOpen(false)}
@@ -62,7 +60,6 @@ export default function Sidebar({ activeTab, onSelectTab }) {
         }`}
       />
 
-      {/* Off-canvas slide-in drawer (<1024px) */}
       <aside
         id="mobile-sidebar-drawer"
         aria-label="Mobile navigation"
@@ -113,7 +110,6 @@ export default function Sidebar({ activeTab, onSelectTab }) {
         </nav>
       </aside>
 
-      {/* Desktop (>=1024px) always-visible fixed 240px left sidebar */}
       <aside
         aria-label="Main navigation"
         className="hidden lg:flex lg:flex-col lg:w-[240px] shrink-0 bg-sidebar text-white min-h-screen sticky top-0 h-screen select-none"

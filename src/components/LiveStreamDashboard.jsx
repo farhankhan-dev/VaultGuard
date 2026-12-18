@@ -108,31 +108,28 @@ export default function LiveStreamDashboard({
 }) {
   const token = user?.accessToken || '';
 
-  // Workspace view tab: 'monitor' | 'setup'
   const [activeView, setActiveView] = useState('monitor');
 
-  // WebSocket & live telemetry state (OFF by default)
   const [isStreaming, setIsStreaming] = useState(false);
-  const [wsState, setWsState] = useState('closed'); // 'connecting' | 'open' | 'closed' | 'error'
+  const [wsState, setWsState] = useState('closed');
   const [wsError, setWsError] = useState('');
   const [liveEvents, setLiveEvents] = useState([]);
   const [liveAlerts, setLiveAlerts] = useState([]);
   const [backendRooms, setBackendRooms] = useState(null);
   const [backendScore, setBackendScore] = useState(null);
 
-  // API Key & Integration state
   const [apiKeys, setApiKeys] = useState([]);
   const [keysLoading, setKeysLoading] = useState(false);
   const [keyLabel, setKeyLabel] = useState('Production Forwarder');
   const [attestOwner, setAttestOwner] = useState(false);
   const [attestNoSecrets, setAttestNoSecrets] = useState(false);
 
-  const [newlyCreatedKey, setNewlyCreatedKey] = useState(null); // { id, label, api_key }
+  const [newlyCreatedKey, setNewlyCreatedKey] = useState(null);
   const [savedKeyConfirmed, setSavedKeyConfirmed] = useState(false);
   const [activeApiKey, setActiveApiKey] = useState('');
   const [copiedKey, setCopiedKey] = useState(false);
   const [copiedSnippet, setCopiedSnippet] = useState(false);
-  const [snippetTab, setSnippetTab] = useState('curl'); // 'curl' | 'node' | 'python' | 'fluentbit'
+  const [snippetTab, setSnippetTab] = useState('curl');
   const [revokeTarget, setRevokeTarget] = useState(null);
 
   const [apiError, setApiError] = useState('');
@@ -163,7 +160,6 @@ export default function LiveStreamDashboard({
     loadKeys();
   }, [loadKeys]);
 
-  // Manage revoke confirmation native <dialog>
   useEffect(() => {
     const dialog = revokeDialogRef.current;
     if (!dialog) return;
@@ -174,7 +170,6 @@ export default function LiveStreamDashboard({
     }
   }, [revokeTarget]);
 
-  // Connect WebSocket to /ws/live?token=<jwt>
   useEffect(() => {
     if (!token || !isStreaming) {
       if (wsRef.current) {
@@ -227,7 +222,6 @@ export default function LiveStreamDashboard({
           }
         }
       } catch {
-        // Ignore malformed WebSocket frames
       }
     };
 
@@ -377,7 +371,6 @@ export default function LiveStreamDashboard({
     setIngestNotice('');
     setIsSendingIngest(true);
     try {
-      // Ensure WebSocket listener is active so ingested events appear live
       if (!isStreaming) {
         setIsStreaming(true);
       }
@@ -502,10 +495,8 @@ requests.post(
 
   return (
     <div className="min-h-screen vg-dashboard-bg text-ink flex flex-col">
-      {/* Sticky responsive top navigation bar */}
       <header className="sticky top-0 z-30 border-b border-warmborder bg-white/90 backdrop-blur-md">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
-          {/* Left: Brand + Status */}
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <a
               href="/"
@@ -549,7 +540,6 @@ requests.post(
             </span>
           </div>
 
-          {/* Center: Workspace Tabs */}
           <div
             role="tablist"
             aria-label="Live monitoring sections"
@@ -590,7 +580,6 @@ requests.post(
             </button>
           </div>
 
-          {/* Right: Live Controls + Sign Out */}
           <div className="order-2 lg:order-3 w-full sm:w-auto flex flex-wrap items-center justify-between sm:justify-end gap-2">
             {isStreaming ? (
               <button
@@ -928,7 +917,6 @@ requests.post(
           </section>
         ) : (
           <>
-            {/* Compact Live Telemetry Summary Strip */}
             <div className="mb-5 grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div className="rounded-xl border border-warmborder bg-white px-4 py-3">
                 <p className="text-[11px] uppercase tracking-wider text-muted">Stream Status</p>
@@ -1131,7 +1119,6 @@ requests.post(
         )}
       </main>
 
-      {/* Emergency Revoke Confirmation Modal */}
       <dialog
         ref={revokeDialogRef}
         onCancel={(e) => {

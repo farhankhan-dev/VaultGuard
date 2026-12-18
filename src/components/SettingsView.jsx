@@ -9,7 +9,6 @@ export default function SettingsView({
 }) {
   return (
     <div className="space-y-6 max-w-4xl">
-      {/* Detection Thresholds */}
       <section className="bg-white rounded-[12px] border border-warmborder shadow-card p-6">
         <div className="flex items-center justify-between gap-4">
           <div>
@@ -80,7 +79,6 @@ export default function SettingsView({
         </div>
       </section>
 
-      {/* Live Log Tracking Gateway shortcut */}
       <section className="bg-white rounded-[12px] border border-warmborder shadow-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-[15px] font-semibold text-ink">Live log tracking portal</h2>
@@ -98,7 +96,6 @@ export default function SettingsView({
         </button>
       </section>
 
-      {/* Legal, Compliance & Zero-Trust Policy links */}
       {onNavigate && (
         <section className="bg-white rounded-[12px] border border-warmborder shadow-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">

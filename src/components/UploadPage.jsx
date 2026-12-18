@@ -134,7 +134,6 @@ export default function UploadPage({
           )}
 
           <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-5 items-stretch">
-            {/* Left: Primary Upload Dropzone */}
             <div
               onDragOver={(e) => {
                 e.preventDefault();
@@ -202,7 +201,6 @@ export default function UploadPage({
               </div>
             </div>
 
-            {/* Right: Instant Sample + Detection Specs */}
             <div className="flex flex-col gap-5">
               <div className="rounded-2xl border border-blue-200/80 bg-white shadow-card p-6 space-y-4">
                 <div className="flex items-start justify-between gap-3">

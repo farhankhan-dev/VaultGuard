@@ -39,7 +39,6 @@ export default function AnalyticsView({ analysis, blockedIPs = [], onToggleBlock
 
   return (
     <div className="space-y-6">
-      {/* KPI row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <div className="bg-white rounded-[12px] border border-warmborder shadow-card p-5">
           <div className="flex items-center justify-between text-muted text-xs font-medium">
@@ -78,7 +77,6 @@ export default function AnalyticsView({ analysis, blockedIPs = [], onToggleBlock
         </div>
       </div>
 
-      {/* Score Breakdown & Anomaly Rules */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <section className="bg-white rounded-[12px] border border-warmborder shadow-card p-6">
           <h2 className="text-[15px] font-semibold text-ink mb-4">Risk score contribution</h2>
@@ -156,7 +154,6 @@ export default function AnalyticsView({ analysis, blockedIPs = [], onToggleBlock
         </section>
       </div>
 
-      {/* Suspicious IPs & Blast Radius */}
       <section className="bg-white rounded-[12px] border border-warmborder shadow-card p-6">
         <h2 className="text-[15px] font-semibold text-ink mb-4">Flagged source IPs & blast radius</h2>
         {suspiciousIPs.length === 0 ? (

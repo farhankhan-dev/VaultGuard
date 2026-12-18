@@ -30,7 +30,6 @@ export default function SuspiciousIPCard({
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
-      // Clipboard API unavailable
     }
   };
 

@@ -79,7 +79,6 @@ export default function LogsView({ rows = [], onLoad500Sample }) {
 
   return (
     <div className="space-y-5">
-      {/* Controls & Sample Helpers */}
       <div className="bg-white rounded-[12px] border border-warmborder shadow-card p-5 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="relative flex-1 max-w-md">
@@ -116,7 +115,6 @@ export default function LogsView({ rows = [], onLoad500Sample }) {
         </div>
 
         <div className="pt-3 border-t border-warmborder flex flex-wrap items-center justify-between gap-3">
-          {/* Attack Replay Player */}
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
@@ -167,7 +165,6 @@ export default function LogsView({ rows = [], onLoad500Sample }) {
             </div>
           </div>
 
-          {/* 500-row sample & test file downloads */}
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
@@ -197,7 +194,6 @@ export default function LogsView({ rows = [], onLoad500Sample }) {
         </div>
       </div>
 
-      {/* Log Rows Table (XSS-safe JSX text rendering) */}
       <section className="bg-white rounded-[12px] border border-warmborder shadow-card p-6">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <h2 className="text-[15px] font-semibold text-ink">Parsed log entries</h2>

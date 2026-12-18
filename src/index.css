@@ -14,8 +14,6 @@
     background-attachment: fixed;
     color: #0F172A;
   }
-
-  /* Prevent background page scroll when native modal dialog is open */
   html:has(dialog[open]) {
     overflow: hidden;
   }
@@ -64,8 +62,6 @@
 .vg-grid-gap {
   gap: clamp(16px, 2vw, 24px);
 }
-
-/* Native dialog backdrop styling */
 dialog.vg-dialog::backdrop {
   background-color: rgba(26, 26, 26, 0.45);
   backdrop-filter: blur(2px);
@@ -100,8 +96,6 @@ dialog.vg-dialog[open] {
 .vg-animate-row {
   animation: fadeSlideIn 220ms ease-out;
 }
-
-/* Print styles for 1-click PDF forensics report export */
 @page {
   size: A4;
   margin: 14mm;
